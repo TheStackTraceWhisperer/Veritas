@@ -2,6 +2,7 @@ package veritas.antlr;
 
 import veritas.antlr.compiler.CompilationPipeline;
 import veritas.model.Model;
+import veritas.render.HtmlRenderer;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,7 +19,7 @@ public final class VeritasCompiler {
     private final CompilationPipeline pipeline;
 
     public VeritasCompiler() {
-        this(Set.of("elk", "model"));
+        this(HtmlRenderer.defaultViewers().keySet());
     }
 
     public VeritasCompiler(Set<String> registeredViewers) {

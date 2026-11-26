@@ -172,6 +172,11 @@
     touch-action: auto;
     -webkit-overflow-scrolling: touch;
   }
+  main.stage.interactive-mode {
+    overflow: hidden;
+    cursor: default;
+    touch-action: none;
+  }
   #canvasMount {
     transform-origin: 0 0;
     display: inline-block;
@@ -180,6 +185,12 @@
   }
   main.stage.document-mode #canvasMount {
     display: block;
+    transform: none !important;
+  }
+  main.stage.interactive-mode #canvasMount {
+    display: block;
+    width: 100%;
+    height: 100%;
     transform: none !important;
   }
   .viewer-message {
@@ -375,6 +386,7 @@
   let currentKey = {{INITIAL_KEY}};
   let flowMode = 'off';
   let hasStyledAnimated = false;
+  let activeViewerController = null;
   let scale = 1, tx = 20, ty = 20, dragging = false, startX = 0, startY = 0;
 
   const stage = document.getElementById('stage');
@@ -388,12 +400,16 @@
   const closeSidebarBtn = document.getElementById('closeSidebarBtn');
   const closeInspectorBtn = document.getElementById('closeInspectorBtn');
   const compactMedia = window.matchMedia('(max-width: 960px), (max-height: 520px)');
+  const exportSvgBtn = document.getElementById('exportSvgBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const fitBtn = document.getElementById('fitBtn');
   const canvasButtons = [
     flowAnimBtn,
-    document.getElementById('zoomInBtn'),
-    document.getElementById('zoomOutBtn'),
-    document.getElementById('fitBtn'),
-    document.getElementById('exportSvgBtn')
+    zoomInBtn,
+    zoomOutBtn,
+    fitBtn,
+    exportSvgBtn
   ];
 
   function isCompactViewport() {
@@ -452,8 +468,12 @@
     return mount.dataset.mode === 'document';
   }
 
+  function isInteractiveMode() {
+    return mount.dataset.mode === 'interactive';
+  }
+
   function applyTransform() {
-    if (isDocumentMode()) {
+    if (isDocumentMode() || isInteractiveMode()) {
       mount.style.transform = 'none';
       return;
     }
@@ -464,6 +484,10 @@
   function fitToStage() {
     if (isDocumentMode()) {
       mount.style.transform = 'none';
+      return;
+    }
+    if (activeViewerController && typeof activeViewerController.fit === 'function') {
+      activeViewerController.fit();
       return;
     }
     const svg = mount.querySelector('svg');
@@ -486,6 +510,9 @@
       const shouldAnimate = flowMode === 'all' || (flowMode === 'styled' && g.dataset.styledAnimated === 'true');
       g.classList.toggle('is-animated', shouldAnimate);
     });
+    if (activeViewerController && typeof activeViewerController.setFlowMode === 'function') {
+      activeViewerController.setFlowMode(flowMode);
+    }
     const labelMap = { off: 'Flow: Off', styled: 'Flow: Styled', all: 'Flow: All' };
     flowAnimBtn.textContent = labelMap[flowMode] || 'Flow: Off';
     flowAnimBtn.classList.toggle('btn-active', flowMode !== 'off');
@@ -497,6 +524,9 @@
     if (!node) return;
     mount.querySelectorAll('.selected-node').forEach(el => el.classList.remove('selected-node'));
     mount.querySelectorAll(`[data-element-id="${CSS.escape(id)}"]`).forEach(el => el.classList.add('selected-node'));
+    if (activeViewerController && typeof activeViewerController.selectElement === 'function') {
+      activeViewerController.selectElement(id);
+    }
 
     const tagsHtml = (node.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '<span style="color:var(--muted)">none</span>';
     const propsEntries = Object.entries(node.props || {});
@@ -549,6 +579,9 @@
       const hay = [node.id, node.name, node.kind, node.description, ...(node.tags || [])].join(' ').toLowerCase();
       el.classList.toggle('dimmed', !hay.includes(q));
     });
+    if (activeViewerController && typeof activeViewerController.filter === 'function') {
+      activeViewerController.filter(q);
+    }
   }
 
   async function switchView(key) {
@@ -556,6 +589,10 @@
     document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.viewKey === key));
     const vd = VIEW_DATA[key];
     if (!vd) return;
+    if (activeViewerController && typeof activeViewerController.destroy === 'function') {
+      try { activeViewerController.destroy(); } catch (_) {}
+    }
+    activeViewerController = null;
     mount.dataset.mode = 'canvas';
     mount.innerHTML = '<div class="viewer-message">Rendering diagram...</div>';
     inspectorBody.innerHTML = `<div class="section-title">View</div>
@@ -570,14 +607,22 @@
       return;
     }
     try {
-      await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
+      const controller = await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
+      if (controller && typeof controller === 'object') {
+        activeViewerController = controller;
+      }
     } catch (err) {
       mount.innerHTML = `<div class="viewer-message viewer-error">Viewer error: ${esc(err && err.message ? err.message : String(err))}</div>`;
     }
 
     const docMode = isDocumentMode();
+    const interactiveMode = isInteractiveMode();
     stage.classList.toggle('document-mode', docMode);
+    stage.classList.toggle('interactive-mode', interactiveMode);
     canvasButtons.forEach(btn => { btn.style.display = docMode ? 'none' : ''; });
+    if (interactiveMode && !mount.querySelector('svg')) {
+      exportSvgBtn.style.display = 'none';
+    }
     if (docMode) stage.scrollTop = 0;
 
     hasStyledAnimated = (vd.edges || []).some(e => e.style && e.style.animated === true);
@@ -646,11 +691,12 @@
     if (e.key === 'Escape') closeDrawers();
   });
   stage.addEventListener('click', e => {
+    if (isInteractiveMode()) return;
     const target = e.target.closest('[data-element-id]');
     if (target) inspectElement(target.getAttribute('data-element-id'));
   });
   stage.addEventListener('mousedown', e => {
-    if (isDocumentMode() || e.target.closest('[data-element-id]')) return;
+    if (isDocumentMode() || isInteractiveMode() || e.target.closest('[data-element-id]')) return;
     dragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
     stage.classList.add('dragging');
   });
@@ -666,7 +712,7 @@
     return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
   }
   stage.addEventListener('touchstart', e => {
-    if (isDocumentMode()) return;
+    if (isDocumentMode() || isInteractiveMode()) return;
     if (e.touches.length === 1) {
       touchMode = 'pan';
       touchMoved = false;
@@ -687,7 +733,7 @@
     }
   }, { passive: true });
   stage.addEventListener('touchmove', e => {
-    if (isDocumentMode() || !touchMode) return;
+    if (isDocumentMode() || isInteractiveMode() || !touchMode) return;
     if (touchMode === 'pan' && e.touches.length === 1) {
       const dx = e.touches[0].clientX - touchOriginX;
       const dy = e.touches[0].clientY - touchOriginY;
@@ -716,15 +762,29 @@
   stage.addEventListener('touchcancel', () => { touchMode = null; });
 
   stage.addEventListener('wheel', e => {
-    if (isDocumentMode()) return;
+    if (isDocumentMode() || isInteractiveMode()) return;
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.12 : 0.9;
     scale = Math.max(0.15, Math.min(5.0, scale * factor));
     applyTransform();
   }, { passive: false });
-  document.getElementById('zoomInBtn').addEventListener('click', () => { scale = Math.min(5.0, scale * 1.2); applyTransform(); });
-  document.getElementById('zoomOutBtn').addEventListener('click', () => { scale = Math.max(0.15, scale / 1.2); applyTransform(); });
-  document.getElementById('fitBtn').addEventListener('click', fitToStage);
+  zoomInBtn.addEventListener('click', () => {
+    if (activeViewerController && typeof activeViewerController.zoomIn === 'function') {
+      activeViewerController.zoomIn();
+    } else {
+      scale = Math.min(5.0, scale * 1.2);
+      applyTransform();
+    }
+  });
+  zoomOutBtn.addEventListener('click', () => {
+    if (activeViewerController && typeof activeViewerController.zoomOut === 'function') {
+      activeViewerController.zoomOut();
+    } else {
+      scale = Math.max(0.15, scale / 1.2);
+      applyTransform();
+    }
+  });
+  fitBtn.addEventListener('click', fitToStage);
   let resizeTimer = null;
   function handleViewportResize() {
     if (!isCompactViewport()) closeDrawers();

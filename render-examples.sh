@@ -33,7 +33,8 @@ mkdir -p "${output_dir}"
 
 java -jar "${cli_jar}" validate \
   "${repo_root}/examples/commerce/views.vrt" \
-  "${repo_root}/examples/orders-flow/orders.vrt"
+  "${repo_root}/examples/orders-flow/orders.vrt" \
+  "${repo_root}/examples/layout-showcase/showcase.vrt"
 
 java -jar "${cli_jar}" render \
   "${repo_root}/examples/commerce/views.vrt" \
@@ -42,3 +43,7 @@ java -jar "${cli_jar}" render \
 java -jar "${cli_jar}" render \
   "${repo_root}/examples/orders-flow/orders.vrt" \
   --out "${output_dir}/orders-flow.html"
+
+java -jar "${cli_jar}" render \
+  "${repo_root}/examples/layout-showcase/showcase.vrt" \
+  --out "${output_dir}/layout-showcase.html"

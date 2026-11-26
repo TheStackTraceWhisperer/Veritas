@@ -228,7 +228,7 @@ final class ViewCompiler {
         Object value = SyntaxUtilities.parseValue(propertyAssignment.value);
         SourceSpan valueSpan = SyntaxUtilities.spanOf(sourceName, propertyAssignment.value);
         switch (key) {
-            case "direction", "rankSpacing", "nodeSpacing", "clusterPadding" ->
+            case "direction", "rankSpacing", "nodeSpacing", "clusterPadding", "algorithm", "edgeRouting" ->
                     applyLayoutProperty(context, state, key, value, valueSpan);
             case "animateEdges" -> state.viewBuilder.animateEdges(Boolean.TRUE.equals(value));
             case "includeAncestors" -> state.viewBuilder.includeAncestors(Boolean.TRUE.equals(value));
@@ -263,6 +263,11 @@ final class ViewCompiler {
             case "clusterPadding" -> {
                 if (value instanceof Number number) {
                     state.layoutBuilder.clusterPadding(number.intValue());
+                }
+            }
+            case "algorithm", "edgeRouting" -> {
+                if (value != null) {
+                    state.layoutBuilder.hint(key, value.toString());
                 }
             }
             default -> {

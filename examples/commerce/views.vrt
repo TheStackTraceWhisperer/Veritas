@@ -110,6 +110,20 @@ views "Acme Commerce Views" {
         includeAncestors = false
     }
 
+    view commerce-dimensions "Interactive Multi-Dimensional Explorer (D3 Force)" {
+        description = "D3 force-directed graph with live Group-By clustering (Hierarchy, Kind, Tag, or Property)"
+        viewer = force
+        groupBy = "hierarchy"
+        include *
+    }
+
+    view commerce-3d "3D Stratified Platform Topology (WebGL)" {
+        description = "3D force-directed graph with Z-axis layers by Element Kind, Depth, or Tag"
+        viewer = force3d
+        stratifyBy = "kind"
+        include *
+    }
+
     view model-definition "Model Definition" {
         description = "Raw modeled elements, properties, and relationships"
         viewer = model

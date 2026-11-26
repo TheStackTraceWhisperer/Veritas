@@ -45,6 +45,26 @@
 }
 
 </style>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+  <style>
+.cy-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.cy-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.veritas-hud-btn.is-active {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+</style>
   <style>
 .model-doc {
   width: 100%;
@@ -395,6 +415,11 @@
     touch-action: auto;
     -webkit-overflow-scrolling: touch;
   }
+  main.stage.interactive-mode {
+    overflow: hidden;
+    cursor: default;
+    touch-action: none;
+  }
   #canvasMount {
     transform-origin: 0 0;
     display: inline-block;
@@ -403,6 +428,12 @@
   }
   main.stage.document-mode #canvasMount {
     display: block;
+    transform: none !important;
+  }
+  main.stage.interactive-mode #canvasMount {
+    display: block;
+    width: 100%;
+    height: 100%;
     transform: none !important;
   }
   .viewer-message {
@@ -558,7 +589,7 @@
 <body class="with-sidebar">
 <header>
   <div class="header-left">
-    <button class="btn" id="viewsToggleBtn" type="button" title="Toggle views panel">Views (3)</button>
+    <button class="btn" id="viewsToggleBtn" type="button" title="Toggle views panel">Views (5)</button>
     <div class="brand"><span>Veritas</span> · Orders Control &amp; Data Flow</div>
   </div>
   <div class="toolbar">
@@ -574,11 +605,13 @@
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="sidebar">
   <div class="drawer-header">
-    <div class="section-title">Views (3)</div>
+    <div class="section-title">Views (5)</div>
     <button class="drawer-close-btn" id="closeSidebarBtn" type="button" aria-label="Collapse views panel">&times;</button>
   </div>
     <button class="view-btn active" data-view-key="full-graph"><span class="view-title">Full Control &amp; Data Flow</span><span class="view-meta">9 nodes · 8 edges</span></button>
+    <button class="view-btn" data-view-key="smooth-flow"><span class="view-title">Splined Flow Routing</span><span class="view-meta">9 nodes · 8 edges</span></button>
     <button class="view-btn" data-view-key="data-flow"><span class="view-title">Data Flow Only</span><span class="view-meta">4 nodes · 3 edges</span></button>
+    <button class="view-btn" data-view-key="compound-explorer"><span class="view-title">Compound Cluster Explorer (Cytoscape)</span><span class="view-meta">9 nodes · 8 edges</span></button>
     <button class="view-btn" data-view-key="model-catalog"><span class="view-title">Raw Model Catalog</span><span class="view-meta">9 nodes · 8 edges</span></button>
 
 </aside>
@@ -596,7 +629,7 @@
 </aside>
 <script>
 (function() {
-  const VIEW_DATA = {"full-graph":{"key":"full-graph","title":"Full Control \u0026 Data Flow","description":"","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"pkg-orders","qualifiedId":"pkg-orders","depth":0,"kind":"package","name":"com.acme.orders","description":"","parentNodeId":null,"cluster":true,"label":"com.acme.orders","sublabel":"package","tags":[],"props":{},"style":{"shape":null,"fill":"#f8fafc","stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-folder-open","fontSize":null,"extra":{}},"metadata":{}},{"id":"ctrl","qualifiedId":"pkg-orders/ctrl","depth":1,"kind":"class","name":"CheckoutController.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"CheckoutController.java","sublabel":"class","tags":[],"props":{"owner":"orders-team"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo","qualifiedId":"pkg-orders/repo","depth":1,"kind":"interface","name":"OrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderRepository.java","sublabel":"interface","tags":[],"props":{},"style":{"shape":"rounded","fill":"#ecfeff","stroke":"#0891b2","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-plug","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"status","qualifiedId":"pkg-orders/status","depth":1,"kind":"enum","name":"OrderStatus.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderStatus.java","sublabel":"enum","tags":[],"props":{},"style":{"shape":"pill","fill":"#f1f5f9","stroke":"#475569","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-list-ul","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-cache","qualifiedId":"order-cache","depth":0,"kind":"cache","name":"Redis Order Cache","description":"","parentNodeId":null,"cluster":false,"label":"Redis Order Cache","sublabel":"cache","tags":["storage"],"props":{},"style":{"shape":"rounded","fill":"#fee2e2","stroke":"#dc2626","color":"#7f1d1d","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-memory","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"ctrl","targetId":"svc","kind":"calls","label":"submitOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"svc","targetId":"repo","kind":"calls","label":"saveOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"svc","targetId":"status","kind":"uses","label":"","directed":true,"implied":false,"tags":["structure"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"repo-impl","targetId":"repo","kind":"implements","label":"","directed":true,"implied":false,"tags":["structure","back-flow"],"props":{},"style":{"stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"arrowHead":"hollow","routing":null,"layout":"reverse","animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"svc","targetId":"order-cache","kind":"peer","label":"Read-through cache","directed":false,"implied":false,"tags":["undirected"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":"none","routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}},"data-flow":{"key":"data-flow","title":"Data Flow Only","description":"","viewer":"elk","animateEdges":true,"layout":{"direction":"LR","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":null,"cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":null,"cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}}],"extensions":{}},"model-catalog":{"key":"model-catalog","title":"Raw Model Catalog","description":"","viewer":"model","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"pkg-orders","qualifiedId":"pkg-orders","depth":0,"kind":"package","name":"com.acme.orders","description":"","parentNodeId":null,"cluster":true,"label":"com.acme.orders","sublabel":"package","tags":[],"props":{},"style":{"shape":null,"fill":"#f8fafc","stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-folder-open","fontSize":null,"extra":{}},"metadata":{}},{"id":"ctrl","qualifiedId":"pkg-orders/ctrl","depth":1,"kind":"class","name":"CheckoutController.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"CheckoutController.java","sublabel":"class","tags":[],"props":{"owner":"orders-team"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo","qualifiedId":"pkg-orders/repo","depth":1,"kind":"interface","name":"OrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderRepository.java","sublabel":"interface","tags":[],"props":{},"style":{"shape":"rounded","fill":"#ecfeff","stroke":"#0891b2","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-plug","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"status","qualifiedId":"pkg-orders/status","depth":1,"kind":"enum","name":"OrderStatus.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderStatus.java","sublabel":"enum","tags":[],"props":{},"style":{"shape":"pill","fill":"#f1f5f9","stroke":"#475569","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-list-ul","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-cache","qualifiedId":"order-cache","depth":0,"kind":"cache","name":"Redis Order Cache","description":"","parentNodeId":null,"cluster":false,"label":"Redis Order Cache","sublabel":"cache","tags":["storage"],"props":{},"style":{"shape":"rounded","fill":"#fee2e2","stroke":"#dc2626","color":"#7f1d1d","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-memory","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"ctrl","targetId":"svc","kind":"calls","label":"submitOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"svc","targetId":"repo","kind":"calls","label":"saveOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"svc","targetId":"status","kind":"uses","label":"","directed":true,"implied":false,"tags":["structure"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"repo-impl","targetId":"repo","kind":"implements","label":"","directed":true,"implied":false,"tags":["structure","back-flow"],"props":{},"style":{"stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"arrowHead":"hollow","routing":null,"layout":"reverse","animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"svc","targetId":"order-cache","kind":"peer","label":"Read-through cache","directed":false,"implied":false,"tags":["undirected"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":"none","routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}}};
+  const VIEW_DATA = {"full-graph":{"key":"full-graph","title":"Full Control \u0026 Data Flow","description":"","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"pkg-orders","qualifiedId":"pkg-orders","depth":0,"kind":"package","name":"com.acme.orders","description":"","parentNodeId":null,"cluster":true,"label":"com.acme.orders","sublabel":"package","tags":[],"props":{},"style":{"shape":null,"fill":"#f8fafc","stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-folder-open","fontSize":null,"extra":{}},"metadata":{}},{"id":"ctrl","qualifiedId":"pkg-orders/ctrl","depth":1,"kind":"class","name":"CheckoutController.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"CheckoutController.java","sublabel":"class","tags":[],"props":{"owner":"orders-team"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo","qualifiedId":"pkg-orders/repo","depth":1,"kind":"interface","name":"OrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderRepository.java","sublabel":"interface","tags":[],"props":{},"style":{"shape":"rounded","fill":"#ecfeff","stroke":"#0891b2","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-plug","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"status","qualifiedId":"pkg-orders/status","depth":1,"kind":"enum","name":"OrderStatus.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderStatus.java","sublabel":"enum","tags":[],"props":{},"style":{"shape":"pill","fill":"#f1f5f9","stroke":"#475569","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-list-ul","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-cache","qualifiedId":"order-cache","depth":0,"kind":"cache","name":"Redis Order Cache","description":"","parentNodeId":null,"cluster":false,"label":"Redis Order Cache","sublabel":"cache","tags":["storage"],"props":{},"style":{"shape":"rounded","fill":"#fee2e2","stroke":"#dc2626","color":"#7f1d1d","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-memory","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"ctrl","targetId":"svc","kind":"calls","label":"submitOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"svc","targetId":"repo","kind":"calls","label":"saveOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"svc","targetId":"status","kind":"uses","label":"","directed":true,"implied":false,"tags":["structure"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"repo-impl","targetId":"repo","kind":"implements","label":"","directed":true,"implied":false,"tags":["structure","back-flow"],"props":{},"style":{"stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"arrowHead":"hollow","routing":null,"layout":"reverse","animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"svc","targetId":"order-cache","kind":"peer","label":"Read-through cache","directed":false,"implied":false,"tags":["undirected"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":"none","routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}},"smooth-flow":{"key":"smooth-flow","title":"Splined Flow Routing","description":"ELK layered layout with smooth cubic spline edge routing","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{"edgeRouting":"splines"}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"pkg-orders","qualifiedId":"pkg-orders","depth":0,"kind":"package","name":"com.acme.orders","description":"","parentNodeId":null,"cluster":true,"label":"com.acme.orders","sublabel":"package","tags":[],"props":{},"style":{"shape":null,"fill":"#f8fafc","stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-folder-open","fontSize":null,"extra":{}},"metadata":{}},{"id":"ctrl","qualifiedId":"pkg-orders/ctrl","depth":1,"kind":"class","name":"CheckoutController.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"CheckoutController.java","sublabel":"class","tags":[],"props":{"owner":"orders-team"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo","qualifiedId":"pkg-orders/repo","depth":1,"kind":"interface","name":"OrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderRepository.java","sublabel":"interface","tags":[],"props":{},"style":{"shape":"rounded","fill":"#ecfeff","stroke":"#0891b2","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-plug","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"status","qualifiedId":"pkg-orders/status","depth":1,"kind":"enum","name":"OrderStatus.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderStatus.java","sublabel":"enum","tags":[],"props":{},"style":{"shape":"pill","fill":"#f1f5f9","stroke":"#475569","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-list-ul","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-cache","qualifiedId":"order-cache","depth":0,"kind":"cache","name":"Redis Order Cache","description":"","parentNodeId":null,"cluster":false,"label":"Redis Order Cache","sublabel":"cache","tags":["storage"],"props":{},"style":{"shape":"rounded","fill":"#fee2e2","stroke":"#dc2626","color":"#7f1d1d","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-memory","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"ctrl","targetId":"svc","kind":"calls","label":"submitOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"svc","targetId":"repo","kind":"calls","label":"saveOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"svc","targetId":"status","kind":"uses","label":"","directed":true,"implied":false,"tags":["structure"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"repo-impl","targetId":"repo","kind":"implements","label":"","directed":true,"implied":false,"tags":["structure","back-flow"],"props":{},"style":{"stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"arrowHead":"hollow","routing":null,"layout":"reverse","animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"svc","targetId":"order-cache","kind":"peer","label":"Read-through cache","directed":false,"implied":false,"tags":["undirected"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":"none","routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}},"data-flow":{"key":"data-flow","title":"Data Flow Only","description":"","viewer":"elk","animateEdges":true,"layout":{"direction":"LR","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":null,"cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":null,"cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}}],"extensions":{}},"compound-explorer":{"key":"compound-explorer","title":"Compound Cluster Explorer (Cytoscape)","description":"Drag classes inside package boxes and tap any node to spotlight its neighborhood","viewer":"cytoscape","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"pkg-orders","qualifiedId":"pkg-orders","depth":0,"kind":"package","name":"com.acme.orders","description":"","parentNodeId":null,"cluster":true,"label":"com.acme.orders","sublabel":"package","tags":[],"props":{},"style":{"shape":null,"fill":"#f8fafc","stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-folder-open","fontSize":null,"extra":{}},"metadata":{}},{"id":"ctrl","qualifiedId":"pkg-orders/ctrl","depth":1,"kind":"class","name":"CheckoutController.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"CheckoutController.java","sublabel":"class","tags":[],"props":{"owner":"orders-team"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo","qualifiedId":"pkg-orders/repo","depth":1,"kind":"interface","name":"OrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderRepository.java","sublabel":"interface","tags":[],"props":{},"style":{"shape":"rounded","fill":"#ecfeff","stroke":"#0891b2","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-plug","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"status","qualifiedId":"pkg-orders/status","depth":1,"kind":"enum","name":"OrderStatus.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderStatus.java","sublabel":"enum","tags":[],"props":{},"style":{"shape":"pill","fill":"#f1f5f9","stroke":"#475569","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-list-ul","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-cache","qualifiedId":"order-cache","depth":0,"kind":"cache","name":"Redis Order Cache","description":"","parentNodeId":null,"cluster":false,"label":"Redis Order Cache","sublabel":"cache","tags":["storage"],"props":{},"style":{"shape":"rounded","fill":"#fee2e2","stroke":"#dc2626","color":"#7f1d1d","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-memory","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"ctrl","targetId":"svc","kind":"calls","label":"submitOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"svc","targetId":"repo","kind":"calls","label":"saveOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"svc","targetId":"status","kind":"uses","label":"","directed":true,"implied":false,"tags":["structure"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"repo-impl","targetId":"repo","kind":"implements","label":"","directed":true,"implied":false,"tags":["structure","back-flow"],"props":{},"style":{"stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"arrowHead":"hollow","routing":null,"layout":"reverse","animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"svc","targetId":"order-cache","kind":"peer","label":"Read-through cache","directed":false,"implied":false,"tags":["undirected"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":"none","routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}},"model-catalog":{"key":"model-catalog","title":"Raw Model Catalog","description":"","viewer":"model","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#ffffff","font":"Inter, system-ui, -apple-system, sans-serif","extra":{}},"nodes":[{"id":"pkg-orders","qualifiedId":"pkg-orders","depth":0,"kind":"package","name":"com.acme.orders","description":"","parentNodeId":null,"cluster":true,"label":"com.acme.orders","sublabel":"package","tags":[],"props":{},"style":{"shape":null,"fill":"#f8fafc","stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-folder-open","fontSize":null,"extra":{}},"metadata":{}},{"id":"ctrl","qualifiedId":"pkg-orders/ctrl","depth":1,"kind":"class","name":"CheckoutController.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"CheckoutController.java","sublabel":"class","tags":[],"props":{"owner":"orders-team"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"svc","qualifiedId":"pkg-orders/svc","depth":1,"kind":"class","name":"OrderService.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderService.java","sublabel":"class","tags":["critical"],"props":{"tech":"Java 25"},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo","qualifiedId":"pkg-orders/repo","depth":1,"kind":"interface","name":"OrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderRepository.java","sublabel":"interface","tags":[],"props":{},"style":{"shape":"rounded","fill":"#ecfeff","stroke":"#0891b2","color":null,"strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-plug","fontSize":null,"extra":{}},"metadata":{}},{"id":"repo-impl","qualifiedId":"pkg-orders/repo-impl","depth":1,"kind":"class","name":"JpaOrderRepository.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"JpaOrderRepository.java","sublabel":"class","tags":[],"props":{},"style":{"shape":"box","fill":"#e0f2fe","stroke":"#0284c7","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-code","fontSize":null,"extra":{}},"metadata":{}},{"id":"status","qualifiedId":"pkg-orders/status","depth":1,"kind":"enum","name":"OrderStatus.java","description":"","parentNodeId":"pkg-orders","cluster":false,"label":"OrderStatus.java","sublabel":"enum","tags":[],"props":{},"style":{"shape":"pill","fill":"#f1f5f9","stroke":"#475569","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-list-ul","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-tbl","qualifiedId":"orders-tbl","depth":0,"kind":"table","name":"db.orders","description":"","parentNodeId":null,"cluster":false,"label":"db.orders","sublabel":"table","tags":["storage","pii"],"props":{"retentionDays":365.0},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-table","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-cache","qualifiedId":"order-cache","depth":0,"kind":"cache","name":"Redis Order Cache","description":"","parentNodeId":null,"cluster":false,"label":"Redis Order Cache","sublabel":"cache","tags":["storage"],"props":{},"style":{"shape":"rounded","fill":"#fee2e2","stroke":"#dc2626","color":"#7f1d1d","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-memory","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-topic","qualifiedId":"order-topic","depth":0,"kind":"topic","name":"kafka: orders.placed","description":"","parentNodeId":null,"cluster":false,"label":"kafka: orders.placed","sublabel":"topic","tags":["async"],"props":{},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":null,"strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"ctrl","targetId":"svc","kind":"calls","label":"submitOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"svc","targetId":"repo","kind":"calls","label":"saveOrder()","directed":true,"implied":false,"tags":["control-flow"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"svc","targetId":"status","kind":"uses","label":"","directed":true,"implied":false,"tags":["structure"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"repo-impl","targetId":"repo","kind":"implements","label":"","directed":true,"implied":false,"tags":["structure","back-flow"],"props":{},"style":{"stroke":"#64748b","color":null,"strokeWidth":null,"dashed":true,"arrowHead":"hollow","routing":null,"layout":"reverse","animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"orders-tbl","targetId":"repo-impl","kind":"reads","label":"SELECT * FROM orders","directed":true,"implied":false,"tags":["data-flow","back-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":"reverse","animated":true,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"repo-impl","targetId":"orders-tbl","kind":"writes","label":"INSERT INTO orders","directed":true,"implied":false,"tags":["data-flow"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"svc","targetId":"order-topic","kind":"streams","label":"OrderPlaced","directed":true,"implied":false,"tags":["data-flow","async"],"props":{},"style":{"stroke":"#0d9488","color":null,"strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"svc","targetId":"order-cache","kind":"peer","label":"Read-through cache","directed":false,"implied":false,"tags":["undirected"],"props":{},"style":{"stroke":null,"color":null,"strokeWidth":null,"dashed":null,"arrowHead":"none","routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}}};
   const VIEWERS = {
     "elk": async (containerEl, viewData, helpers) => {
   containerEl.dataset.mode = 'canvas';
@@ -613,10 +646,17 @@
 
   const dirMap = { TB: 'DOWN', LR: 'RIGHT', BT: 'UP', RL: 'LEFT' };
   const layout = viewData.layout || {};
+  const hints = layout.hints || {};
+  const extensions = viewData.extensions || {};
   const dir = dirMap[String(layout.direction || 'TB').toUpperCase()] || 'DOWN';
   const rankSpacing = layout.rankSpacing || 72;
   const nodeSpacing = layout.nodeSpacing || 44;
   const clusterPad = layout.clusterPadding != null ? layout.clusterPadding : 24;
+  const algorithm = String(hints.algorithm || extensions.algorithm || 'layered').trim().toLowerCase();
+  const rawRouting = String(hints.edgeRouting || extensions.edgeRouting || 'ORTHOGONAL').trim().toUpperCase();
+  const edgeRouting = (rawRouting === 'SPLINES' || rawRouting === 'POLYLINE' || rawRouting === 'ORTHOGONAL')
+    ? rawRouting : 'ORTHOGONAL';
+  const isHierarchical = algorithm === 'layered';
 
   const nodeById = {};
   const childrenByParent = {};
@@ -680,34 +720,116 @@
     return edge && edge.directed ? 'solid' : 'none';
   }
 
-  const elkGraph = {
-    id: 'root',
-    layoutOptions: {
+  function buildLayoutOptions() {
+    const pad = '[top=36,left=36,bottom=36,right=36]';
+    if (algorithm === 'stress') {
+      return {
+        'elk.algorithm': 'stress',
+        'org.eclipse.elk.stress.desiredEdgeLength': String(Math.max(130, rankSpacing * 2)),
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'force') {
+      return {
+        'elk.algorithm': 'force',
+        'elk.spacing.nodeNode': String(Math.max(60, nodeSpacing)),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'radial') {
+      return {
+        'elk.algorithm': 'radial',
+        'elk.radial.radius': String(Math.max(150, rankSpacing * 2)),
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'mrtree') {
+      return {
+        'elk.algorithm': 'mrtree',
+        'elk.direction': dir,
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'box' || algorithm === 'rectpacking') {
+      return {
+        'elk.algorithm': algorithm,
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    return {
       'elk.algorithm': 'layered',
       'elk.direction': dir,
       'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-      'elk.edgeRouting': 'ORTHOGONAL',
+      'elk.edgeRouting': edgeRouting,
       'elk.spacing.nodeNode': String(nodeSpacing),
       'elk.layered.spacing.nodeNodeBetweenLayers': String(rankSpacing),
       'elk.layered.spacing.edgeNodeBetweenLayers': String(Math.round(rankSpacing * 0.5)),
-      'elk.padding': '[top=36,left=36,bottom=36,right=36]'
-    },
-    children: roots.map(toElkNode),
-    edges: edges
-      .filter(e => nodeById[e.sourceId] && nodeById[e.targetId])
-      .map(e => {
-        const rev = isReverseLayout(e);
-        return {
-          id: e.id,
-          sources: [rev ? e.targetId : e.sourceId],
-          targets: [rev ? e.sourceId : e.targetId],
-          labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
-        };
-      })
-  };
+      'elk.padding': pad
+    };
+  }
+
+  function toElkEdges(edgeList) {
+    return edgeList.map(e => {
+      const rev = isHierarchical && isReverseLayout(e);
+      return {
+        id: e.id,
+        sources: [rev ? e.targetId : e.sourceId],
+        targets: [rev ? e.sourceId : e.targetId],
+        labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
+      };
+    });
+  }
+
+  function toTreeEdges(edgeList) {
+    const visited = new Set();
+    const tree = [];
+    for (const e of edgeList) {
+      if (e.sourceId === e.targetId) continue;
+      if (!visited.has(e.targetId)) {
+        visited.add(e.sourceId);
+        visited.add(e.targetId);
+        tree.push(e);
+      }
+    }
+    return tree;
+  }
+
+  const visibleNodes = isHierarchical
+    ? roots
+    : nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
+  const visibleNodeSet = new Set(isHierarchical ? nodes.map(n => n.id) : visibleNodes.map(n => n.id));
+  const activeEdges = edges.filter(e => visibleNodeSet.has(e.sourceId) && visibleNodeSet.has(e.targetId));
+  const elkChildren = visibleNodes.map(n => isHierarchical ? toElkNode(n) : (() => {
+    const dims = measureLeaf(n);
+    return { id: n.id, width: dims.width, height: dims.height };
+  })());
 
   const elk = new ELK();
-  const laidOut = await elk.layout(elkGraph);
+  let elkEdgesInput = activeEdges;
+  if (algorithm === 'radial' || algorithm === 'mrtree') {
+    elkEdgesInput = toTreeEdges(activeEdges);
+  }
+  const elkGraph = {
+    id: 'root',
+    layoutOptions: buildLayoutOptions(),
+    children: elkChildren,
+    edges: toElkEdges(elkEdgesInput)
+  };
+  let laidOut;
+  try {
+    laidOut = await elk.layout(elkGraph);
+  } catch (err) {
+    laidOut = await elk.layout({
+      id: 'root',
+      layoutOptions: buildLayoutOptions(),
+      children: elkChildren,
+      edges: toElkEdges(toTreeEdges(activeEdges))
+    });
+  }
 
   const absPos = { root: { x: 0, y: 0, width: laidOut.width || 800, height: laidOut.height || 600 } };
   function collectPositions(elkNode, ox, oy) {
@@ -771,8 +893,10 @@
     return d;
   };
 
-  const clusters = nodes.filter(n => n.cluster && (childrenByParent[n.id] || []).length > 0)
-    .sort((a, b) => depthOf(a) - depthOf(b));
+  const clusters = isHierarchical
+    ? nodes.filter(n => n.cluster && (childrenByParent[n.id] || []).length > 0)
+        .sort((a, b) => depthOf(a) - depthOf(b))
+    : [];
   const leaves = nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
 
   parts.push('<g class="clusters">');
@@ -797,38 +921,74 @@
   }
   parts.push('</g>');
 
+  function borderPoint(box, targetX, targetY) {
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const dx = targetX - cx;
+    const dy = targetY - cy;
+    if (dx === 0 && dy === 0) return { x: cx, y: cy };
+    const hw = Math.max(1, box.width / 2);
+    const hh = Math.max(1, box.height / 2);
+    const scale = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
+    return { x: cx + dx * scale, y: cy + dy * scale };
+  }
+
+  function buildPathD(pts, off) {
+    const mapped = pts.map(pt => ({ x: pt.x + off.x, y: pt.y + off.y }));
+    if (edgeRouting === 'SPLINES' && mapped.length >= 4 && (mapped.length - 1) % 3 === 0) {
+      let d = `M ${mapped[0].x.toFixed(2)} ${mapped[0].y.toFixed(2)}`;
+      for (let i = 1; i + 2 < mapped.length; i += 3) {
+        d += ` C ${mapped[i].x.toFixed(2)} ${mapped[i].y.toFixed(2)}, ${mapped[i + 1].x.toFixed(2)} ${mapped[i + 1].y.toFixed(2)}, ${mapped[i + 2].x.toFixed(2)} ${mapped[i + 2].y.toFixed(2)}`;
+      }
+      return d;
+    }
+    return mapped.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
+  }
+
   parts.push('<g class="edges">');
-  for (const ee of (laidOut.edges || [])) {
-    const e = edgeMetaById[ee.id];
-    if (!e) continue;
+  const laidOutEdgeById = {};
+  for (const ee of (laidOut.edges || [])) laidOutEdgeById[ee.id] = ee;
+
+  for (const e of activeEdges) {
+    const ee = laidOutEdgeById[e.id];
     const st = e.style || {};
     const stroke = st.stroke || (e.implied ? '#94a3b8' : '#64748b');
     const color = st.color || '#334155';
     const sw = st.strokeWidth || 1.75;
     const dashed = st.dashed || e.implied;
     const styledAnimated = Boolean(st.animated === true);
-    const reverseLayout = isReverseLayout(e);
+    const reverseLayout = isHierarchical && isReverseLayout(e);
     const arrowKind = resolveArrowHead(e);
     const mid = arrowKind !== 'none' ? markerIds.get(stroke + '|' + arrowKind) : null;
-    const off = absPos[ee.container || 'root'] || { x: 0, y: 0 };
+    const off = (ee && absPos[ee.container || 'root']) || { x: 0, y: 0 };
+
+    let sections = (ee && ee.sections && ee.sections.length > 0) ? ee.sections : null;
+    if (!sections) {
+      const sb = absPos[e.sourceId];
+      const tb = absPos[e.targetId];
+      if (!sb || !tb) continue;
+      const scx = sb.x + sb.width / 2, scy = sb.y + sb.height / 2;
+      const tcx = tb.x + tb.width / 2, tcy = tb.y + tb.height / 2;
+      sections = [{ startPoint: borderPoint(sb, tcx, tcy), bendPoints: [], endPoint: borderPoint(tb, scx, scy) }];
+    }
 
     parts.push(`<g class="edge-group" data-edge-id="${esc(e.id)}" data-styled-animated="${styledAnimated}">`);
-    for (const sec of (ee.sections || [])) {
+    for (const sec of sections) {
       const rawPts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint];
       const pts = reverseLayout ? [...rawPts].reverse() : rawPts;
-      const d = pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${(pt.x + off.x).toFixed(2)} ${(pt.y + off.y).toFixed(2)}`).join(' ');
+      const d = buildPathD(pts, off);
       parts.push(`<path class="edge-base-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${sw}"${dashed ? ' stroke-dasharray="6 4"' : ''}${mid ? ` marker-end="url(#${mid})"` : ''}/>`);
       parts.push(`<path class="edge-flow-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${(sw + 0.6).toFixed(2)}" stroke-linecap="round"/>`);
     }
 
     if (e.label) {
       let lx = 0, ly = 0;
-      const lbl = (ee.labels || [])[0];
+      const lbl = (ee && ee.labels && ee.labels[0]) || null;
       if (lbl && lbl.x != null && lbl.y != null) {
         lx = lbl.x + off.x + (lbl.width || 0) / 2;
         ly = lbl.y + off.y + (lbl.height || 0) / 2;
-      } else if (ee.sections && ee.sections[0]) {
-        const s = ee.sections[0];
+      } else {
+        const s = sections[0];
         lx = (s.startPoint.x + s.endPoint.x) / 2 + off.x;
         ly = (s.startPoint.y + s.endPoint.y) / 2 + off.y;
       }
@@ -909,6 +1069,303 @@
   parts.push('</g></svg>');
 
   containerEl.innerHTML = parts.join('');
+}
+,
+    "cytoscape": async (containerEl, viewData, helpers) => {
+  containerEl.dataset.mode = 'interactive';
+  const rawNodes = viewData.nodes || [];
+  const rawEdges = viewData.edges || [];
+  if (rawNodes.length === 0) {
+    containerEl.innerHTML = '<div class="viewer-message">This view has no elements.</div>';
+    return null;
+  }
+  if (typeof cytoscape === 'undefined') {
+    containerEl.innerHTML = '<div class="viewer-message viewer-error">Cytoscape.js failed to load from CDN (' + helpers.escapeHtml('https://cdn.jsdelivr.net/npm/cytoscape@3.30.4/dist/cytoscape.min.js') + '). Check network connectivity.</div>';
+    return null;
+  }
+
+  const esc = helpers.escapeHtml;
+  const canvas = viewData.canvas || {};
+  const bg = canvas.background || '#f8fafc';
+  const extensions = viewData.extensions || {};
+  const initialLayout = String(extensions.cytoscapeLayout || 'cose').toLowerCase();
+
+  const layoutOptions = [
+    { value: 'cose', label: 'Compound Physics (CoSE)' },
+    { value: 'concentric', label: 'Concentric Degree Rings' },
+    { value: 'breadthfirst', label: 'Breadth-First Hierarchy' },
+    { value: 'circle', label: 'Circle' },
+    { value: 'grid', label: 'Grid' }
+  ];
+
+  containerEl.innerHTML = `
+    <div class="cy-wrap" style="background:${esc(bg)};">
+      <div class="veritas-hud">
+        <label>Layout
+          <select id="cyLayoutSelect">
+            ${layoutOptions.map(o => `<option value="${o.value}"${o.value === initialLayout ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}
+          </select>
+        </label>
+        <button type="button" class="veritas-hud-btn is-active" id="cySpotlightBtn">Spotlight: On</button>
+        <button type="button" class="veritas-hud-btn" id="cyClearBtn">Reset Focus</button>
+      </div>
+      <div class="cy-canvas" id="cyCanvasHost"></div>
+    </div>
+  `;
+
+  const hostEl = containerEl.querySelector('#cyCanvasHost');
+  const layoutSelect = containerEl.querySelector('#cyLayoutSelect');
+  const spotlightBtn = containerEl.querySelector('#cySpotlightBtn');
+  const clearBtn = containerEl.querySelector('#cyClearBtn');
+
+  const nodeById = {};
+  const childCount = {};
+  for (const n of rawNodes) { nodeById[n.id] = n; childCount[n.id] = 0; }
+  for (const n of rawNodes) {
+    if (n.parentNodeId && childCount[n.parentNodeId] != null) childCount[n.parentNodeId]++;
+  }
+
+  function mapShape(rawShape) {
+    const s = String(rawShape || 'rounded').toLowerCase();
+    if (s === 'box' || s === 'rect' || s === 'rectangle') return 'rectangle';
+    if (s === 'diamond') return 'diamond';
+    if (s === 'hexagon') return 'hexagon';
+    if (s === 'cylinder' || s === 'database') return 'barrel';
+    if (s === 'pill' || s === 'stadium' || s === 'person' || s === 'actor') return 'ellipse';
+    return 'round-rectangle';
+  }
+
+  function mapArrow(edge) {
+    const raw = edge.style && edge.style.arrowHead ? String(edge.style.arrowHead).toLowerCase() : '';
+    if (raw === 'none') return { shape: 'none', fill: 'filled' };
+    if (raw === 'hollow') return { shape: 'triangle', fill: 'hollow' };
+    if (raw === 'open') return { shape: 'vee', fill: 'filled' };
+    if (raw === 'solid') return { shape: 'triangle', fill: 'filled' };
+    return edge.directed ? { shape: 'triangle', fill: 'filled' } : { shape: 'none', fill: 'filled' };
+  }
+
+  const elements = [];
+  for (const n of rawNodes) {
+    const st = n.style || {};
+    const isCompound = Boolean(n.cluster && childCount[n.id] > 0);
+    elements.push({
+      group: 'nodes',
+      data: {
+        id: n.id,
+        parent: (n.parentNodeId && nodeById[n.parentNodeId]) ? n.parentNodeId : undefined,
+        label: n.sublabel ? `${n.label || n.name}\n[${n.sublabel}]` : (n.label || n.name || n.id),
+        kind: n.kind,
+        fill: st.fill || (isCompound ? '#f1f5f9' : '#ffffff'),
+        stroke: st.stroke || (isCompound ? '#94a3b8' : '#334155'),
+        color: st.color || '#0f172a',
+        shape: isCompound ? 'round-rectangle' : mapShape(st.shape),
+        isCompound,
+        dashed: isCompound ? (st.dashed !== false) : Boolean(st.dashed),
+        borderWidth: st.strokeWidth || (isCompound ? 1.5 : 2),
+        searchHay: [n.id, n.name, n.kind, n.description, ...(n.tags || [])].join(' ').toLowerCase()
+      }
+    });
+  }
+  for (const e of rawEdges) {
+    if (!nodeById[e.sourceId] || !nodeById[e.targetId]) continue;
+    const st = e.style || {};
+    const arrow = mapArrow(e);
+    elements.push({
+      group: 'edges',
+      data: {
+        id: e.id,
+        source: e.sourceId,
+        target: e.targetId,
+        label: e.label || '',
+        stroke: st.stroke || (e.implied ? '#94a3b8' : '#64748b'),
+        color: st.color || '#334155',
+        width: st.strokeWidth || 2,
+        dashed: Boolean(st.dashed || e.implied),
+        styledAnimated: Boolean(st.animated === true),
+        arrowShape: arrow.shape,
+        arrowFill: arrow.fill
+      }
+    });
+  }
+
+  const cy = cytoscape({
+    container: hostEl,
+    elements,
+    wheelSensitivity: 0.2,
+    style: [
+      {
+        selector: 'node',
+        style: {
+          'label': 'data(label)',
+          'background-color': 'data(fill)',
+          'border-color': 'data(stroke)',
+          'color': 'data(color)',
+          'shape': 'data(shape)',
+          'border-width': 'data(borderWidth)',
+          'text-valign': 'center',
+          'text-halign': 'center',
+          'text-wrap': 'wrap',
+          'text-max-width': '135px',
+          'font-size': '11px',
+          'font-weight': 600,
+          'width': 'label',
+          'height': 'label',
+          'padding': '14px'
+        }
+      },
+      {
+        selector: 'node[?dashed]',
+        style: { 'border-style': 'dashed' }
+      },
+      {
+        selector: 'node[?isCompound]',
+        style: {
+          'background-opacity': 0.55,
+          'text-valign': 'top',
+          'text-halign': 'left',
+          'text-margin-x': 10,
+          'text-margin-y': 14,
+          'font-size': '12px',
+          'font-weight': 700,
+          'padding': '26px'
+        }
+      },
+      {
+        selector: 'edge',
+        style: {
+          'label': 'data(label)',
+          'line-color': 'data(stroke)',
+          'target-arrow-color': 'data(stroke)',
+          'target-arrow-shape': 'data(arrowShape)',
+          'target-arrow-fill': 'data(arrowFill)',
+          'color': 'data(color)',
+          'width': 'data(width)',
+          'curve-style': 'bezier',
+          'font-size': '10px',
+          'text-background-color': '#ffffff',
+          'text-background-opacity': 0.9,
+          'text-background-padding': '3px',
+          'text-background-shape': 'roundrectangle'
+        }
+      },
+      {
+        selector: 'edge[?dashed]',
+        style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4] }
+      },
+      {
+        selector: '.cy-faded',
+        style: { 'opacity': 0.16 }
+      },
+      {
+        selector: 'node.cy-selected',
+        style: { 'border-color': '#0284c7', 'border-width': 3.5 }
+      }
+    ]
+  });
+
+  function runLayout(name) {
+    const opts = { name, animate: true, animationDuration: 380, padding: 36 };
+    if (name === 'cose') {
+      opts.idealEdgeLength = 130;
+      opts.nodeRepulsion = 7500;
+      opts.nestingFactor = 1.2;
+    } else if (name === 'concentric') {
+      opts.concentric = n => n.degree() * 10;
+      opts.levelWidth = () => 2;
+    } else if (name === 'breadthfirst') {
+      opts.directed = true;
+      opts.spacingFactor = 1.25;
+    }
+    cy.layout(opts).run();
+  }
+  runLayout(initialLayout);
+
+  let spotlightEnabled = true;
+  function clearFocus() {
+    cy.elements().removeClass('cy-faded cy-selected');
+  }
+  function applySpotlight(node) {
+    if (!node || !node.length) return;
+    cy.elements().removeClass('cy-selected');
+    node.addClass('cy-selected');
+    if (spotlightEnabled) {
+      cy.elements().addClass('cy-faded');
+      const hood = node.closedNeighborhood();
+      hood.removeClass('cy-faded');
+      node.ancestors().removeClass('cy-faded');
+    } else {
+      cy.elements().removeClass('cy-faded');
+    }
+  }
+
+  cy.on('tap', 'node', evt => {
+    applySpotlight(evt.target);
+    helpers.selectElement(evt.target.id());
+  });
+  cy.on('tap', evt => {
+    if (evt.target === cy) clearFocus();
+  });
+
+  layoutSelect.addEventListener('change', () => runLayout(layoutSelect.value));
+  spotlightBtn.addEventListener('click', () => {
+    spotlightEnabled = !spotlightEnabled;
+    spotlightBtn.classList.toggle('is-active', spotlightEnabled);
+    spotlightBtn.textContent = spotlightEnabled ? 'Spotlight: On' : 'Spotlight: Off';
+    const sel = cy.$('node.cy-selected');
+    if (sel.length && spotlightEnabled) applySpotlight(sel.first());
+    else if (!spotlightEnabled) cy.elements().removeClass('cy-faded');
+  });
+  clearBtn.addEventListener('click', clearFocus);
+
+  let flowMode = 'off';
+  let dashOffset = 0;
+  let rafId = null;
+  function stepFlow() {
+    dashOffset = (dashOffset - 0.6) % 20;
+    cy.edges().forEach(edge => {
+      const active = flowMode === 'all' || (flowMode === 'styled' && edge.data('styledAnimated'));
+      if (active) {
+        edge.style({ 'line-style': 'dashed', 'line-dash-pattern': [8, 6], 'line-dash-offset': dashOffset });
+      }
+    });
+    if (flowMode !== 'off') {
+      rafId = requestAnimationFrame(stepFlow);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function setFlowMode(mode) {
+    flowMode = mode;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (flowMode === 'off') {
+      cy.edges().forEach(edge => {
+        edge.style({ 'line-style': edge.data('dashed') ? 'dashed' : 'solid', 'line-dash-offset': 0 });
+      });
+    } else {
+      cy.edges().forEach(edge => {
+        const active = flowMode === 'all' || (flowMode === 'styled' && edge.data('styledAnimated'));
+        if (!active) edge.style({ 'line-style': edge.data('dashed') ? 'dashed' : 'solid', 'line-dash-offset': 0 });
+      });
+      rafId = requestAnimationFrame(stepFlow);
+    }
+  }
+
+  return {
+    fit: () => cy.fit(undefined, 32),
+    zoomIn: () => cy.zoom({ level: cy.zoom() * 1.25, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }),
+    zoomOut: () => cy.zoom({ level: cy.zoom() * 0.8, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } }),
+    setFlowMode,
+    selectElement: id => applySpotlight(cy.getElementById(id)),
+    filter: q => {
+      if (!q) { cy.elements().removeClass('cy-faded'); return; }
+      cy.nodes().forEach(n => n.toggleClass('cy-faded', !n.data('searchHay').includes(q)));
+    },
+    destroy: () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      cy.destroy();
+    }
+  };
 }
 ,
     "model": (containerEl, viewData, helpers) => {
@@ -1070,6 +1527,7 @@
   let currentKey = "full-graph";
   let flowMode = 'off';
   let hasStyledAnimated = false;
+  let activeViewerController = null;
   let scale = 1, tx = 20, ty = 20, dragging = false, startX = 0, startY = 0;
 
   const stage = document.getElementById('stage');
@@ -1083,12 +1541,16 @@
   const closeSidebarBtn = document.getElementById('closeSidebarBtn');
   const closeInspectorBtn = document.getElementById('closeInspectorBtn');
   const compactMedia = window.matchMedia('(max-width: 960px), (max-height: 520px)');
+  const exportSvgBtn = document.getElementById('exportSvgBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const fitBtn = document.getElementById('fitBtn');
   const canvasButtons = [
     flowAnimBtn,
-    document.getElementById('zoomInBtn'),
-    document.getElementById('zoomOutBtn'),
-    document.getElementById('fitBtn'),
-    document.getElementById('exportSvgBtn')
+    zoomInBtn,
+    zoomOutBtn,
+    fitBtn,
+    exportSvgBtn
   ];
 
   function isCompactViewport() {
@@ -1147,8 +1609,12 @@
     return mount.dataset.mode === 'document';
   }
 
+  function isInteractiveMode() {
+    return mount.dataset.mode === 'interactive';
+  }
+
   function applyTransform() {
-    if (isDocumentMode()) {
+    if (isDocumentMode() || isInteractiveMode()) {
       mount.style.transform = 'none';
       return;
     }
@@ -1159,6 +1625,10 @@
   function fitToStage() {
     if (isDocumentMode()) {
       mount.style.transform = 'none';
+      return;
+    }
+    if (activeViewerController && typeof activeViewerController.fit === 'function') {
+      activeViewerController.fit();
       return;
     }
     const svg = mount.querySelector('svg');
@@ -1181,6 +1651,9 @@
       const shouldAnimate = flowMode === 'all' || (flowMode === 'styled' && g.dataset.styledAnimated === 'true');
       g.classList.toggle('is-animated', shouldAnimate);
     });
+    if (activeViewerController && typeof activeViewerController.setFlowMode === 'function') {
+      activeViewerController.setFlowMode(flowMode);
+    }
     const labelMap = { off: 'Flow: Off', styled: 'Flow: Styled', all: 'Flow: All' };
     flowAnimBtn.textContent = labelMap[flowMode] || 'Flow: Off';
     flowAnimBtn.classList.toggle('btn-active', flowMode !== 'off');
@@ -1192,6 +1665,9 @@
     if (!node) return;
     mount.querySelectorAll('.selected-node').forEach(el => el.classList.remove('selected-node'));
     mount.querySelectorAll(`[data-element-id="${CSS.escape(id)}"]`).forEach(el => el.classList.add('selected-node'));
+    if (activeViewerController && typeof activeViewerController.selectElement === 'function') {
+      activeViewerController.selectElement(id);
+    }
 
     const tagsHtml = (node.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '<span style="color:var(--muted)">none</span>';
     const propsEntries = Object.entries(node.props || {});
@@ -1244,6 +1720,9 @@
       const hay = [node.id, node.name, node.kind, node.description, ...(node.tags || [])].join(' ').toLowerCase();
       el.classList.toggle('dimmed', !hay.includes(q));
     });
+    if (activeViewerController && typeof activeViewerController.filter === 'function') {
+      activeViewerController.filter(q);
+    }
   }
 
   async function switchView(key) {
@@ -1251,6 +1730,10 @@
     document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.viewKey === key));
     const vd = VIEW_DATA[key];
     if (!vd) return;
+    if (activeViewerController && typeof activeViewerController.destroy === 'function') {
+      try { activeViewerController.destroy(); } catch (_) {}
+    }
+    activeViewerController = null;
     mount.dataset.mode = 'canvas';
     mount.innerHTML = '<div class="viewer-message">Rendering diagram...</div>';
     inspectorBody.innerHTML = `<div class="section-title">View</div>
@@ -1265,14 +1748,22 @@
       return;
     }
     try {
-      await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
+      const controller = await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
+      if (controller && typeof controller === 'object') {
+        activeViewerController = controller;
+      }
     } catch (err) {
       mount.innerHTML = `<div class="viewer-message viewer-error">Viewer error: ${esc(err && err.message ? err.message : String(err))}</div>`;
     }
 
     const docMode = isDocumentMode();
+    const interactiveMode = isInteractiveMode();
     stage.classList.toggle('document-mode', docMode);
+    stage.classList.toggle('interactive-mode', interactiveMode);
     canvasButtons.forEach(btn => { btn.style.display = docMode ? 'none' : ''; });
+    if (interactiveMode && !mount.querySelector('svg')) {
+      exportSvgBtn.style.display = 'none';
+    }
     if (docMode) stage.scrollTop = 0;
 
     hasStyledAnimated = (vd.edges || []).some(e => e.style && e.style.animated === true);
@@ -1341,11 +1832,12 @@
     if (e.key === 'Escape') closeDrawers();
   });
   stage.addEventListener('click', e => {
+    if (isInteractiveMode()) return;
     const target = e.target.closest('[data-element-id]');
     if (target) inspectElement(target.getAttribute('data-element-id'));
   });
   stage.addEventListener('mousedown', e => {
-    if (isDocumentMode() || e.target.closest('[data-element-id]')) return;
+    if (isDocumentMode() || isInteractiveMode() || e.target.closest('[data-element-id]')) return;
     dragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
     stage.classList.add('dragging');
   });
@@ -1361,7 +1853,7 @@
     return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
   }
   stage.addEventListener('touchstart', e => {
-    if (isDocumentMode()) return;
+    if (isDocumentMode() || isInteractiveMode()) return;
     if (e.touches.length === 1) {
       touchMode = 'pan';
       touchMoved = false;
@@ -1382,7 +1874,7 @@
     }
   }, { passive: true });
   stage.addEventListener('touchmove', e => {
-    if (isDocumentMode() || !touchMode) return;
+    if (isDocumentMode() || isInteractiveMode() || !touchMode) return;
     if (touchMode === 'pan' && e.touches.length === 1) {
       const dx = e.touches[0].clientX - touchOriginX;
       const dy = e.touches[0].clientY - touchOriginY;
@@ -1411,15 +1903,29 @@
   stage.addEventListener('touchcancel', () => { touchMode = null; });
 
   stage.addEventListener('wheel', e => {
-    if (isDocumentMode()) return;
+    if (isDocumentMode() || isInteractiveMode()) return;
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.12 : 0.9;
     scale = Math.max(0.15, Math.min(5.0, scale * factor));
     applyTransform();
   }, { passive: false });
-  document.getElementById('zoomInBtn').addEventListener('click', () => { scale = Math.min(5.0, scale * 1.2); applyTransform(); });
-  document.getElementById('zoomOutBtn').addEventListener('click', () => { scale = Math.max(0.15, scale / 1.2); applyTransform(); });
-  document.getElementById('fitBtn').addEventListener('click', fitToStage);
+  zoomInBtn.addEventListener('click', () => {
+    if (activeViewerController && typeof activeViewerController.zoomIn === 'function') {
+      activeViewerController.zoomIn();
+    } else {
+      scale = Math.min(5.0, scale * 1.2);
+      applyTransform();
+    }
+  });
+  zoomOutBtn.addEventListener('click', () => {
+    if (activeViewerController && typeof activeViewerController.zoomOut === 'function') {
+      activeViewerController.zoomOut();
+    } else {
+      scale = Math.max(0.15, scale / 1.2);
+      applyTransform();
+    }
+  });
+  fitBtn.addEventListener('click', fitToStage);
   let resizeTimer = null;
   function handleViewportResize() {
     if (!isCompactViewport()) closeDrawers();

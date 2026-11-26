@@ -13,10 +13,17 @@ async (containerEl, viewData, helpers) => {
 
   const dirMap = { TB: 'DOWN', LR: 'RIGHT', BT: 'UP', RL: 'LEFT' };
   const layout = viewData.layout || {};
+  const hints = layout.hints || {};
+  const extensions = viewData.extensions || {};
   const dir = dirMap[String(layout.direction || 'TB').toUpperCase()] || 'DOWN';
   const rankSpacing = layout.rankSpacing || 72;
   const nodeSpacing = layout.nodeSpacing || 44;
   const clusterPad = layout.clusterPadding != null ? layout.clusterPadding : 24;
+  const algorithm = String(hints.algorithm || extensions.algorithm || 'layered').trim().toLowerCase();
+  const rawRouting = String(hints.edgeRouting || extensions.edgeRouting || 'ORTHOGONAL').trim().toUpperCase();
+  const edgeRouting = (rawRouting === 'SPLINES' || rawRouting === 'POLYLINE' || rawRouting === 'ORTHOGONAL')
+    ? rawRouting : 'ORTHOGONAL';
+  const isHierarchical = algorithm === 'layered';
 
   const nodeById = {};
   const childrenByParent = {};
@@ -80,34 +87,116 @@ async (containerEl, viewData, helpers) => {
     return edge && edge.directed ? 'solid' : 'none';
   }
 
-  const elkGraph = {
-    id: 'root',
-    layoutOptions: {
+  function buildLayoutOptions() {
+    const pad = '[top=36,left=36,bottom=36,right=36]';
+    if (algorithm === 'stress') {
+      return {
+        'elk.algorithm': 'stress',
+        'org.eclipse.elk.stress.desiredEdgeLength': String(Math.max(130, rankSpacing * 2)),
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'force') {
+      return {
+        'elk.algorithm': 'force',
+        'elk.spacing.nodeNode': String(Math.max(60, nodeSpacing)),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'radial') {
+      return {
+        'elk.algorithm': 'radial',
+        'elk.radial.radius': String(Math.max(150, rankSpacing * 2)),
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'mrtree') {
+      return {
+        'elk.algorithm': 'mrtree',
+        'elk.direction': dir,
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'box' || algorithm === 'rectpacking') {
+      return {
+        'elk.algorithm': algorithm,
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    return {
       'elk.algorithm': 'layered',
       'elk.direction': dir,
       'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-      'elk.edgeRouting': 'ORTHOGONAL',
+      'elk.edgeRouting': edgeRouting,
       'elk.spacing.nodeNode': String(nodeSpacing),
       'elk.layered.spacing.nodeNodeBetweenLayers': String(rankSpacing),
       'elk.layered.spacing.edgeNodeBetweenLayers': String(Math.round(rankSpacing * 0.5)),
-      'elk.padding': '[top=36,left=36,bottom=36,right=36]'
-    },
-    children: roots.map(toElkNode),
-    edges: edges
-      .filter(e => nodeById[e.sourceId] && nodeById[e.targetId])
-      .map(e => {
-        const rev = isReverseLayout(e);
-        return {
-          id: e.id,
-          sources: [rev ? e.targetId : e.sourceId],
-          targets: [rev ? e.sourceId : e.targetId],
-          labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
-        };
-      })
-  };
+      'elk.padding': pad
+    };
+  }
+
+  function toElkEdges(edgeList) {
+    return edgeList.map(e => {
+      const rev = isHierarchical && isReverseLayout(e);
+      return {
+        id: e.id,
+        sources: [rev ? e.targetId : e.sourceId],
+        targets: [rev ? e.sourceId : e.targetId],
+        labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
+      };
+    });
+  }
+
+  function toTreeEdges(edgeList) {
+    const visited = new Set();
+    const tree = [];
+    for (const e of edgeList) {
+      if (e.sourceId === e.targetId) continue;
+      if (!visited.has(e.targetId)) {
+        visited.add(e.sourceId);
+        visited.add(e.targetId);
+        tree.push(e);
+      }
+    }
+    return tree;
+  }
+
+  const visibleNodes = isHierarchical
+    ? roots
+    : nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
+  const visibleNodeSet = new Set(isHierarchical ? nodes.map(n => n.id) : visibleNodes.map(n => n.id));
+  const activeEdges = edges.filter(e => visibleNodeSet.has(e.sourceId) && visibleNodeSet.has(e.targetId));
+  const elkChildren = visibleNodes.map(n => isHierarchical ? toElkNode(n) : (() => {
+    const dims = measureLeaf(n);
+    return { id: n.id, width: dims.width, height: dims.height };
+  })());
 
   const elk = new ELK();
-  const laidOut = await elk.layout(elkGraph);
+  let elkEdgesInput = activeEdges;
+  if (algorithm === 'radial' || algorithm === 'mrtree') {
+    elkEdgesInput = toTreeEdges(activeEdges);
+  }
+  const elkGraph = {
+    id: 'root',
+    layoutOptions: buildLayoutOptions(),
+    children: elkChildren,
+    edges: toElkEdges(elkEdgesInput)
+  };
+  let laidOut;
+  try {
+    laidOut = await elk.layout(elkGraph);
+  } catch (err) {
+    laidOut = await elk.layout({
+      id: 'root',
+      layoutOptions: buildLayoutOptions(),
+      children: elkChildren,
+      edges: toElkEdges(toTreeEdges(activeEdges))
+    });
+  }
 
   const absPos = { root: { x: 0, y: 0, width: laidOut.width || 800, height: laidOut.height || 600 } };
   function collectPositions(elkNode, ox, oy) {
@@ -171,8 +260,10 @@ async (containerEl, viewData, helpers) => {
     return d;
   };
 
-  const clusters = nodes.filter(n => n.cluster && (childrenByParent[n.id] || []).length > 0)
-    .sort((a, b) => depthOf(a) - depthOf(b));
+  const clusters = isHierarchical
+    ? nodes.filter(n => n.cluster && (childrenByParent[n.id] || []).length > 0)
+        .sort((a, b) => depthOf(a) - depthOf(b))
+    : [];
   const leaves = nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
 
   parts.push('<g class="clusters">');
@@ -197,38 +288,74 @@ async (containerEl, viewData, helpers) => {
   }
   parts.push('</g>');
 
+  function borderPoint(box, targetX, targetY) {
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const dx = targetX - cx;
+    const dy = targetY - cy;
+    if (dx === 0 && dy === 0) return { x: cx, y: cy };
+    const hw = Math.max(1, box.width / 2);
+    const hh = Math.max(1, box.height / 2);
+    const scale = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
+    return { x: cx + dx * scale, y: cy + dy * scale };
+  }
+
+  function buildPathD(pts, off) {
+    const mapped = pts.map(pt => ({ x: pt.x + off.x, y: pt.y + off.y }));
+    if (edgeRouting === 'SPLINES' && mapped.length >= 4 && (mapped.length - 1) % 3 === 0) {
+      let d = `M ${mapped[0].x.toFixed(2)} ${mapped[0].y.toFixed(2)}`;
+      for (let i = 1; i + 2 < mapped.length; i += 3) {
+        d += ` C ${mapped[i].x.toFixed(2)} ${mapped[i].y.toFixed(2)}, ${mapped[i + 1].x.toFixed(2)} ${mapped[i + 1].y.toFixed(2)}, ${mapped[i + 2].x.toFixed(2)} ${mapped[i + 2].y.toFixed(2)}`;
+      }
+      return d;
+    }
+    return mapped.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
+  }
+
   parts.push('<g class="edges">');
-  for (const ee of (laidOut.edges || [])) {
-    const e = edgeMetaById[ee.id];
-    if (!e) continue;
+  const laidOutEdgeById = {};
+  for (const ee of (laidOut.edges || [])) laidOutEdgeById[ee.id] = ee;
+
+  for (const e of activeEdges) {
+    const ee = laidOutEdgeById[e.id];
     const st = e.style || {};
     const stroke = st.stroke || (e.implied ? '#94a3b8' : '#64748b');
     const color = st.color || '#334155';
     const sw = st.strokeWidth || 1.75;
     const dashed = st.dashed || e.implied;
     const styledAnimated = Boolean(st.animated === true);
-    const reverseLayout = isReverseLayout(e);
+    const reverseLayout = isHierarchical && isReverseLayout(e);
     const arrowKind = resolveArrowHead(e);
     const mid = arrowKind !== 'none' ? markerIds.get(stroke + '|' + arrowKind) : null;
-    const off = absPos[ee.container || 'root'] || { x: 0, y: 0 };
+    const off = (ee && absPos[ee.container || 'root']) || { x: 0, y: 0 };
+
+    let sections = (ee && ee.sections && ee.sections.length > 0) ? ee.sections : null;
+    if (!sections) {
+      const sb = absPos[e.sourceId];
+      const tb = absPos[e.targetId];
+      if (!sb || !tb) continue;
+      const scx = sb.x + sb.width / 2, scy = sb.y + sb.height / 2;
+      const tcx = tb.x + tb.width / 2, tcy = tb.y + tb.height / 2;
+      sections = [{ startPoint: borderPoint(sb, tcx, tcy), bendPoints: [], endPoint: borderPoint(tb, scx, scy) }];
+    }
 
     parts.push(`<g class="edge-group" data-edge-id="${esc(e.id)}" data-styled-animated="${styledAnimated}">`);
-    for (const sec of (ee.sections || [])) {
+    for (const sec of sections) {
       const rawPts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint];
       const pts = reverseLayout ? [...rawPts].reverse() : rawPts;
-      const d = pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${(pt.x + off.x).toFixed(2)} ${(pt.y + off.y).toFixed(2)}`).join(' ');
+      const d = buildPathD(pts, off);
       parts.push(`<path class="edge-base-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${sw}"${dashed ? ' stroke-dasharray="6 4"' : ''}${mid ? ` marker-end="url(#${mid})"` : ''}/>`);
       parts.push(`<path class="edge-flow-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${(sw + 0.6).toFixed(2)}" stroke-linecap="round"/>`);
     }
 
     if (e.label) {
       let lx = 0, ly = 0;
-      const lbl = (ee.labels || [])[0];
+      const lbl = (ee && ee.labels && ee.labels[0]) || null;
       if (lbl && lbl.x != null && lbl.y != null) {
         lx = lbl.x + off.x + (lbl.width || 0) / 2;
         ly = lbl.y + off.y + (lbl.height || 0) / 2;
-      } else if (ee.sections && ee.sections[0]) {
-        const s = ee.sections[0];
+      } else {
+        const s = sections[0];
         lx = (s.startPoint.x + s.endPoint.x) / 2 + off.x;
         ly = (s.startPoint.y + s.endPoint.y) / 2 + off.y;
       }

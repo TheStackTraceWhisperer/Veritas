@@ -9,6 +9,9 @@ import veritas.model.vocabulary.ElementKind;
 import veritas.model.vocabulary.RelationKind;
 import veritas.model.vocabulary.Vocabulary;
 import veritas.render.HtmlRenderer;
+import veritas.render.viewer.CytoscapeGraphViewer;
+import veritas.render.viewer.ForceDirectedGraphViewer;
+import veritas.render.viewer.ThreeDimensionalForceGraphViewer;
 import veritas.view.ResolvedView;
 import veritas.view.ViewSet;
 import veritas.view.ViewSpecification;
@@ -94,5 +97,36 @@ class CoreModelAndHtmlTest {
         assertTrue(html.contains(customIconFontUrl));
         assertTrue(html.contains("\"icon\":\"fa-solid fa-server\""));
         assertTrue(html.contains("renderIconHtml"));
+    }
+
+    @Test
+    void loadsViewerAssetsOnDemandAndSupportsAllBuiltInViewers() {
+        HtmlRenderer renderer = new HtmlRenderer();
+        assertEquals(Set.of("elk", "force", "cytoscape", "force3d", "model"), renderer.supportedViewers());
+
+        Vocabulary vocabulary = Vocabulary.builder("core-vocab")
+                .elementKind(ElementKind.builder("service").build())
+                .build();
+        Element service = new Element("orders", "service", "Orders", "", null, Set.of(), Map.of(), null);
+        Model model = new Model("Viewers", "", vocabulary, List.of(service), Map.of("orders", service), List.of(), Map.of());
+
+        ViewProjector projector = new ViewProjector();
+        ResolvedView elkView = projector.project(
+                model, ViewSpecification.builder("elk-only").viewer("elk").build(), Map.of(), null, List.of());
+        String elkOnlyHtml = renderer.renderBundle(new ViewSet(model, Map.of(), Map.of("elk-only", elkView)));
+        assertFalse(elkOnlyHtml.contains(ForceDirectedGraphViewer.CDN_URL));
+        assertFalse(elkOnlyHtml.contains(CytoscapeGraphViewer.CDN_URL));
+
+        ResolvedView forceView = projector.project(
+                model, ViewSpecification.builder("force").viewer("force").build(), Map.of(), null, List.of());
+        ResolvedView cytoscapeView = projector.project(
+                model, ViewSpecification.builder("cy").viewer("cytoscape").build(), Map.of(), null, List.of());
+        ResolvedView threeDView = projector.project(
+                model, ViewSpecification.builder("f3d").viewer("force3d").build(), Map.of(), null, List.of());
+        String multiViewerHtml = renderer.renderBundle(new ViewSet(
+                model, Map.of(), Map.of("force", forceView, "cy", cytoscapeView, "f3d", threeDView)));
+        assertTrue(multiViewerHtml.contains(ForceDirectedGraphViewer.CDN_URL));
+        assertTrue(multiViewerHtml.contains(CytoscapeGraphViewer.CDN_URL));
+        assertTrue(multiViewerHtml.contains(ThreeDimensionalForceGraphViewer.CDN_URL));
     }
 }

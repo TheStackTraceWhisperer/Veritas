@@ -39,7 +39,8 @@ class VeritasCliTest {
         ExecutionResult result = runCli(
                 "validate",
                 examples.resolve("commerce/views.vrt").toString(),
-                examples.resolve("orders-flow/orders.vrt").toString()
+                examples.resolve("orders-flow/orders.vrt").toString(),
+                examples.resolve("layout-showcase/showcase.vrt").toString()
         );
         assertEquals(0, result.exitCode(), "stderr: " + result.errorText());
         assertTrue(result.outputText().contains("OK "));
@@ -68,6 +69,26 @@ class VeritasCliTest {
         assertTrue(html.contains("#f8fafc"));
         assertTrue(html.contains("fontawesome-free"));
         assertTrue(html.contains("\"icon\":\"fa-solid fa-database\""));
+    }
+
+    @Test
+    void rendersLayoutShowcaseWithAllBuiltInViewersAndElkAlgorithms(@TempDir Path tempDirectory) throws Exception {
+        Path examples = examplesDirectory();
+        Path outputFile = tempDirectory.resolve("showcase.html");
+
+        ExecutionResult result = runCli(
+                "render",
+                examples.resolve("layout-showcase/showcase.vrt").toString(),
+                "--out",
+                outputFile.toString()
+        );
+        assertEquals(0, result.exitCode(), "stderr: " + result.errorText());
+        String html = Files.readString(outputFile);
+        assertTrue(html.contains("d3.min.js"));
+        assertTrue(html.contains("cytoscape.min.js"));
+        assertTrue(html.contains("3d-force-graph.min.js"));
+        assertTrue(html.contains("\"algorithm\":\"radial\""));
+        assertTrue(html.contains("\"edgeRouting\":\"splines\""));
     }
 
     @Test

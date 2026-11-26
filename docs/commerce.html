@@ -45,6 +45,147 @@
 }
 
 </style>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <style>
+.veritas-interactive-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+.veritas-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2);
+  max-width: calc(100% - 24px);
+}
+.veritas-hud label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.veritas-hud select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.veritas-hud-btn {
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.veritas-hud-btn:hover { background: #475569; }
+.veritas-hud-hint {
+  color: #94a3b8;
+  font-size: 11px;
+}
+.force-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.force-hull {
+  fill-opacity: 0.14;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  transition: fill-opacity 0.18s ease;
+}
+.force-hull-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.force-node-pin {
+  display: none;
+  pointer-events: none;
+}
+.force-node.is-pinned .force-node-pin {
+  display: inline;
+}
+@media (max-width: 720px) {
+  .veritas-hud {
+    top: 8px;
+    left: 8px;
+    padding: 5px 8px;
+    gap: 6px;
+    max-width: calc(100% - 16px);
+  }
+  .veritas-hud-hint { display: none; }
+}
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/3d-force-graph@1.77.0/dist/3d-force-graph.min.js"></script>
+  <style>
+.force3d-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1120;
+}
+.force3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.force3d-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+}
+.force3d-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.force3d-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+</style>
   <style>
 .model-doc {
   width: 100%;
@@ -395,6 +536,11 @@
     touch-action: auto;
     -webkit-overflow-scrolling: touch;
   }
+  main.stage.interactive-mode {
+    overflow: hidden;
+    cursor: default;
+    touch-action: none;
+  }
   #canvasMount {
     transform-origin: 0 0;
     display: inline-block;
@@ -403,6 +549,12 @@
   }
   main.stage.document-mode #canvasMount {
     display: block;
+    transform: none !important;
+  }
+  main.stage.interactive-mode #canvasMount {
+    display: block;
+    width: 100%;
+    height: 100%;
     transform: none !important;
   }
   .viewer-message {
@@ -558,7 +710,7 @@
 <body class="with-sidebar">
 <header>
   <div class="header-left">
-    <button class="btn" id="viewsToggleBtn" type="button" title="Toggle views panel">Views (4)</button>
+    <button class="btn" id="viewsToggleBtn" type="button" title="Toggle views panel">Views (6)</button>
     <div class="brand"><span>Veritas</span> · Acme Commerce Platform</div>
   </div>
   <div class="toolbar">
@@ -574,12 +726,14 @@
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="sidebar">
   <div class="drawer-header">
-    <div class="section-title">Views (4)</div>
+    <div class="section-title">Views (6)</div>
     <button class="drawer-close-btn" id="closeSidebarBtn" type="button" aria-label="Collapse views panel">&times;</button>
   </div>
     <button class="view-btn active" data-view-key="landscape"><span class="view-title">Commerce Platform Landscape</span><span class="view-meta">5 nodes · 4 edges</span></button>
     <button class="view-btn" data-view-key="commerce-detail"><span class="view-title">Commerce Domain Services</span><span class="view-meta">7 nodes · 7 edges</span></button>
     <button class="view-btn" data-view-key="orders-internals"><span class="view-title">Order Service Internals</span><span class="view-meta">8 nodes · 8 edges</span></button>
+    <button class="view-btn" data-view-key="commerce-dimensions"><span class="view-title">Interactive Multi-Dimensional Explorer (D3 Force)</span><span class="view-meta">15 nodes · 13 edges</span></button>
+    <button class="view-btn" data-view-key="commerce-3d"><span class="view-title">3D Stratified Platform Topology (WebGL)</span><span class="view-meta">15 nodes · 13 edges</span></button>
     <button class="view-btn" data-view-key="model-definition"><span class="view-title">Model Definition</span><span class="view-meta">15 nodes · 13 edges</span></button>
 
 </aside>
@@ -597,7 +751,7 @@
 </aside>
 <script>
 (function() {
-  const VIEW_DATA = {"landscape":{"key":"landscape","title":"Commerce Platform Landscape","description":"High-level domains and actors with implied cross-domain relationships","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":85,"nodeSpacing":50,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":false,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"implied:customer-\u003ecommerce:uses","sourceId":"customer","targetId":"commerce","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":true,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:billing-\u003ecommerce:consumes","sourceId":"billing","targetId":"commerce","kind":"consumes","label":"OrderCreated","directed":true,"implied":true,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:ops-\u003ebilling:uses","sourceId":"ops","targetId":"billing","kind":"uses","label":"Audits settlements","directed":true,"implied":true,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:commerce-\u003ebilling:calls","sourceId":"commerce","targetId":"billing","kind":"calls","label":"Authorizes payment","directed":true,"implied":true,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}}],"extensions":{}},"commerce-detail":{"key":"commerce-detail","title":"Commerce Domain Services","description":"Services inside Commerce alongside immediate external neighbors","viewer":"elk","animateEdges":false,"layout":{"direction":"TB","rankSpacing":75,"nodeSpacing":45,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":false,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":false,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":null,"cluster":false,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"implied:gateway-\u003eorders:calls","sourceId":"gateway","targetId":"orders","kind":"calls","label":"POST /orders","directed":true,"implied":true,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003ecatalog:calls","sourceId":"orders","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":true,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003eevents:publishes","sourceId":"orders","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":true,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003epayments:calls","sourceId":"orders","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":true,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}}],"extensions":{}},"orders-internals":{"key":"orders-internals","title":"Order Service Internals","description":"Modules and storage inside Order Service with immediate dependencies","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":80,"nodeSpacing":40,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":null,"cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":null,"cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":null,"cluster":false,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":null,"cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":null,"cluster":false,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}},"model-definition":{"key":"model-definition","title":"Model Definition","description":"Raw modeled elements, properties, and relationships","viewer":"model","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":true,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog-db","qualifiedId":"commerce/catalog/catalog-db","depth":2,"kind":"datastore","name":"Catalog Store","description":"Product SKU index","parentNodeId":"catalog","cluster":false,"label":"Catalog Store","sublabel":"datastore","tags":["storage"],"props":{"engine":"Redis + Postgres"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":"billing","cluster":true,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"ledger-db","qualifiedId":"billing/payments/ledger-db","depth":2,"kind":"datastore","name":"Payment Ledger","description":"Immutable double-entry ledger","parentNodeId":"payments","cluster":false,"label":"Payment Ledger","sublabel":"datastore","tags":["storage","pci"],"props":{},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"catalog","targetId":"catalog-db","kind":"readsFrom","label":"Queries SKUs","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-9","sourceId":"payments","targetId":"ledger-db","kind":"writesTo","label":"Appends postings","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-11","sourceId":"payments","targetId":"stripe","kind":"calls","label":"Captures charge","directed":true,"implied":false,"tags":[],"props":{"protocol":"REST/TLS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-12","sourceId":"ops","targetId":"payments","kind":"uses","label":"Audits settlements","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}}};
+  const VIEW_DATA = {"landscape":{"key":"landscape","title":"Commerce Platform Landscape","description":"High-level domains and actors with implied cross-domain relationships","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":85,"nodeSpacing":50,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":false,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"implied:customer-\u003ecommerce:uses","sourceId":"customer","targetId":"commerce","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":true,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:billing-\u003ecommerce:consumes","sourceId":"billing","targetId":"commerce","kind":"consumes","label":"OrderCreated","directed":true,"implied":true,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:ops-\u003ebilling:uses","sourceId":"ops","targetId":"billing","kind":"uses","label":"Audits settlements","directed":true,"implied":true,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:commerce-\u003ebilling:calls","sourceId":"commerce","targetId":"billing","kind":"calls","label":"Authorizes payment","directed":true,"implied":true,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}}],"extensions":{}},"commerce-detail":{"key":"commerce-detail","title":"Commerce Domain Services","description":"Services inside Commerce alongside immediate external neighbors","viewer":"elk","animateEdges":false,"layout":{"direction":"TB","rankSpacing":75,"nodeSpacing":45,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":false,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":false,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":null,"cluster":false,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"implied:gateway-\u003eorders:calls","sourceId":"gateway","targetId":"orders","kind":"calls","label":"POST /orders","directed":true,"implied":true,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003ecatalog:calls","sourceId":"orders","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":true,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003eevents:publishes","sourceId":"orders","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":true,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003epayments:calls","sourceId":"orders","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":true,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}}],"extensions":{}},"orders-internals":{"key":"orders-internals","title":"Order Service Internals","description":"Modules and storage inside Order Service with immediate dependencies","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":80,"nodeSpacing":40,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":null,"cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":null,"cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":null,"cluster":false,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":null,"cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":null,"cluster":false,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}},"commerce-dimensions":{"key":"commerce-dimensions","title":"Interactive Multi-Dimensional Explorer (D3 Force)","description":"D3 force-directed graph with live Group-By clustering (Hierarchy, Kind, Tag, or Property)","viewer":"force","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":true,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog-db","qualifiedId":"commerce/catalog/catalog-db","depth":2,"kind":"datastore","name":"Catalog Store","description":"Product SKU index","parentNodeId":"catalog","cluster":false,"label":"Catalog Store","sublabel":"datastore","tags":["storage"],"props":{"engine":"Redis + Postgres"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":"billing","cluster":true,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"ledger-db","qualifiedId":"billing/payments/ledger-db","depth":2,"kind":"datastore","name":"Payment Ledger","description":"Immutable double-entry ledger","parentNodeId":"payments","cluster":false,"label":"Payment Ledger","sublabel":"datastore","tags":["storage","pci"],"props":{},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"catalog","targetId":"catalog-db","kind":"readsFrom","label":"Queries SKUs","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-9","sourceId":"payments","targetId":"ledger-db","kind":"writesTo","label":"Appends postings","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-11","sourceId":"payments","targetId":"stripe","kind":"calls","label":"Captures charge","directed":true,"implied":false,"tags":[],"props":{"protocol":"REST/TLS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-12","sourceId":"ops","targetId":"payments","kind":"uses","label":"Audits settlements","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{"groupBy":"hierarchy"}},"commerce-3d":{"key":"commerce-3d","title":"3D Stratified Platform Topology (WebGL)","description":"3D force-directed graph with Z-axis layers by Element Kind, Depth, or Tag","viewer":"force3d","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":true,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog-db","qualifiedId":"commerce/catalog/catalog-db","depth":2,"kind":"datastore","name":"Catalog Store","description":"Product SKU index","parentNodeId":"catalog","cluster":false,"label":"Catalog Store","sublabel":"datastore","tags":["storage"],"props":{"engine":"Redis + Postgres"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":"billing","cluster":true,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"ledger-db","qualifiedId":"billing/payments/ledger-db","depth":2,"kind":"datastore","name":"Payment Ledger","description":"Immutable double-entry ledger","parentNodeId":"payments","cluster":false,"label":"Payment Ledger","sublabel":"datastore","tags":["storage","pci"],"props":{},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"catalog","targetId":"catalog-db","kind":"readsFrom","label":"Queries SKUs","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-9","sourceId":"payments","targetId":"ledger-db","kind":"writesTo","label":"Appends postings","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-11","sourceId":"payments","targetId":"stripe","kind":"calls","label":"Captures charge","directed":true,"implied":false,"tags":[],"props":{"protocol":"REST/TLS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-12","sourceId":"ops","targetId":"payments","kind":"uses","label":"Audits settlements","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{"stratifyBy":"kind"}},"model-definition":{"key":"model-definition","title":"Model Definition","description":"Raw modeled elements, properties, and relationships","viewer":"model","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":true,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog-db","qualifiedId":"commerce/catalog/catalog-db","depth":2,"kind":"datastore","name":"Catalog Store","description":"Product SKU index","parentNodeId":"catalog","cluster":false,"label":"Catalog Store","sublabel":"datastore","tags":["storage"],"props":{"engine":"Redis + Postgres"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":"billing","cluster":true,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"ledger-db","qualifiedId":"billing/payments/ledger-db","depth":2,"kind":"datastore","name":"Payment Ledger","description":"Immutable double-entry ledger","parentNodeId":"payments","cluster":false,"label":"Payment Ledger","sublabel":"datastore","tags":["storage","pci"],"props":{},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"catalog","targetId":"catalog-db","kind":"readsFrom","label":"Queries SKUs","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-9","sourceId":"payments","targetId":"ledger-db","kind":"writesTo","label":"Appends postings","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-11","sourceId":"payments","targetId":"stripe","kind":"calls","label":"Captures charge","directed":true,"implied":false,"tags":[],"props":{"protocol":"REST/TLS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-12","sourceId":"ops","targetId":"payments","kind":"uses","label":"Audits settlements","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}}};
   const VIEWERS = {
     "elk": async (containerEl, viewData, helpers) => {
   containerEl.dataset.mode = 'canvas';
@@ -614,10 +768,17 @@
 
   const dirMap = { TB: 'DOWN', LR: 'RIGHT', BT: 'UP', RL: 'LEFT' };
   const layout = viewData.layout || {};
+  const hints = layout.hints || {};
+  const extensions = viewData.extensions || {};
   const dir = dirMap[String(layout.direction || 'TB').toUpperCase()] || 'DOWN';
   const rankSpacing = layout.rankSpacing || 72;
   const nodeSpacing = layout.nodeSpacing || 44;
   const clusterPad = layout.clusterPadding != null ? layout.clusterPadding : 24;
+  const algorithm = String(hints.algorithm || extensions.algorithm || 'layered').trim().toLowerCase();
+  const rawRouting = String(hints.edgeRouting || extensions.edgeRouting || 'ORTHOGONAL').trim().toUpperCase();
+  const edgeRouting = (rawRouting === 'SPLINES' || rawRouting === 'POLYLINE' || rawRouting === 'ORTHOGONAL')
+    ? rawRouting : 'ORTHOGONAL';
+  const isHierarchical = algorithm === 'layered';
 
   const nodeById = {};
   const childrenByParent = {};
@@ -681,34 +842,116 @@
     return edge && edge.directed ? 'solid' : 'none';
   }
 
-  const elkGraph = {
-    id: 'root',
-    layoutOptions: {
+  function buildLayoutOptions() {
+    const pad = '[top=36,left=36,bottom=36,right=36]';
+    if (algorithm === 'stress') {
+      return {
+        'elk.algorithm': 'stress',
+        'org.eclipse.elk.stress.desiredEdgeLength': String(Math.max(130, rankSpacing * 2)),
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'force') {
+      return {
+        'elk.algorithm': 'force',
+        'elk.spacing.nodeNode': String(Math.max(60, nodeSpacing)),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'radial') {
+      return {
+        'elk.algorithm': 'radial',
+        'elk.radial.radius': String(Math.max(150, rankSpacing * 2)),
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'mrtree') {
+      return {
+        'elk.algorithm': 'mrtree',
+        'elk.direction': dir,
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    if (algorithm === 'box' || algorithm === 'rectpacking') {
+      return {
+        'elk.algorithm': algorithm,
+        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.padding': pad
+      };
+    }
+    return {
       'elk.algorithm': 'layered',
       'elk.direction': dir,
       'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-      'elk.edgeRouting': 'ORTHOGONAL',
+      'elk.edgeRouting': edgeRouting,
       'elk.spacing.nodeNode': String(nodeSpacing),
       'elk.layered.spacing.nodeNodeBetweenLayers': String(rankSpacing),
       'elk.layered.spacing.edgeNodeBetweenLayers': String(Math.round(rankSpacing * 0.5)),
-      'elk.padding': '[top=36,left=36,bottom=36,right=36]'
-    },
-    children: roots.map(toElkNode),
-    edges: edges
-      .filter(e => nodeById[e.sourceId] && nodeById[e.targetId])
-      .map(e => {
-        const rev = isReverseLayout(e);
-        return {
-          id: e.id,
-          sources: [rev ? e.targetId : e.sourceId],
-          targets: [rev ? e.sourceId : e.targetId],
-          labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
-        };
-      })
-  };
+      'elk.padding': pad
+    };
+  }
+
+  function toElkEdges(edgeList) {
+    return edgeList.map(e => {
+      const rev = isHierarchical && isReverseLayout(e);
+      return {
+        id: e.id,
+        sources: [rev ? e.targetId : e.sourceId],
+        targets: [rev ? e.sourceId : e.targetId],
+        labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
+      };
+    });
+  }
+
+  function toTreeEdges(edgeList) {
+    const visited = new Set();
+    const tree = [];
+    for (const e of edgeList) {
+      if (e.sourceId === e.targetId) continue;
+      if (!visited.has(e.targetId)) {
+        visited.add(e.sourceId);
+        visited.add(e.targetId);
+        tree.push(e);
+      }
+    }
+    return tree;
+  }
+
+  const visibleNodes = isHierarchical
+    ? roots
+    : nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
+  const visibleNodeSet = new Set(isHierarchical ? nodes.map(n => n.id) : visibleNodes.map(n => n.id));
+  const activeEdges = edges.filter(e => visibleNodeSet.has(e.sourceId) && visibleNodeSet.has(e.targetId));
+  const elkChildren = visibleNodes.map(n => isHierarchical ? toElkNode(n) : (() => {
+    const dims = measureLeaf(n);
+    return { id: n.id, width: dims.width, height: dims.height };
+  })());
 
   const elk = new ELK();
-  const laidOut = await elk.layout(elkGraph);
+  let elkEdgesInput = activeEdges;
+  if (algorithm === 'radial' || algorithm === 'mrtree') {
+    elkEdgesInput = toTreeEdges(activeEdges);
+  }
+  const elkGraph = {
+    id: 'root',
+    layoutOptions: buildLayoutOptions(),
+    children: elkChildren,
+    edges: toElkEdges(elkEdgesInput)
+  };
+  let laidOut;
+  try {
+    laidOut = await elk.layout(elkGraph);
+  } catch (err) {
+    laidOut = await elk.layout({
+      id: 'root',
+      layoutOptions: buildLayoutOptions(),
+      children: elkChildren,
+      edges: toElkEdges(toTreeEdges(activeEdges))
+    });
+  }
 
   const absPos = { root: { x: 0, y: 0, width: laidOut.width || 800, height: laidOut.height || 600 } };
   function collectPositions(elkNode, ox, oy) {
@@ -772,8 +1015,10 @@
     return d;
   };
 
-  const clusters = nodes.filter(n => n.cluster && (childrenByParent[n.id] || []).length > 0)
-    .sort((a, b) => depthOf(a) - depthOf(b));
+  const clusters = isHierarchical
+    ? nodes.filter(n => n.cluster && (childrenByParent[n.id] || []).length > 0)
+        .sort((a, b) => depthOf(a) - depthOf(b))
+    : [];
   const leaves = nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
 
   parts.push('<g class="clusters">');
@@ -798,38 +1043,74 @@
   }
   parts.push('</g>');
 
+  function borderPoint(box, targetX, targetY) {
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    const dx = targetX - cx;
+    const dy = targetY - cy;
+    if (dx === 0 && dy === 0) return { x: cx, y: cy };
+    const hw = Math.max(1, box.width / 2);
+    const hh = Math.max(1, box.height / 2);
+    const scale = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
+    return { x: cx + dx * scale, y: cy + dy * scale };
+  }
+
+  function buildPathD(pts, off) {
+    const mapped = pts.map(pt => ({ x: pt.x + off.x, y: pt.y + off.y }));
+    if (edgeRouting === 'SPLINES' && mapped.length >= 4 && (mapped.length - 1) % 3 === 0) {
+      let d = `M ${mapped[0].x.toFixed(2)} ${mapped[0].y.toFixed(2)}`;
+      for (let i = 1; i + 2 < mapped.length; i += 3) {
+        d += ` C ${mapped[i].x.toFixed(2)} ${mapped[i].y.toFixed(2)}, ${mapped[i + 1].x.toFixed(2)} ${mapped[i + 1].y.toFixed(2)}, ${mapped[i + 2].x.toFixed(2)} ${mapped[i + 2].y.toFixed(2)}`;
+      }
+      return d;
+    }
+    return mapped.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`).join(' ');
+  }
+
   parts.push('<g class="edges">');
-  for (const ee of (laidOut.edges || [])) {
-    const e = edgeMetaById[ee.id];
-    if (!e) continue;
+  const laidOutEdgeById = {};
+  for (const ee of (laidOut.edges || [])) laidOutEdgeById[ee.id] = ee;
+
+  for (const e of activeEdges) {
+    const ee = laidOutEdgeById[e.id];
     const st = e.style || {};
     const stroke = st.stroke || (e.implied ? '#94a3b8' : '#64748b');
     const color = st.color || '#334155';
     const sw = st.strokeWidth || 1.75;
     const dashed = st.dashed || e.implied;
     const styledAnimated = Boolean(st.animated === true);
-    const reverseLayout = isReverseLayout(e);
+    const reverseLayout = isHierarchical && isReverseLayout(e);
     const arrowKind = resolveArrowHead(e);
     const mid = arrowKind !== 'none' ? markerIds.get(stroke + '|' + arrowKind) : null;
-    const off = absPos[ee.container || 'root'] || { x: 0, y: 0 };
+    const off = (ee && absPos[ee.container || 'root']) || { x: 0, y: 0 };
+
+    let sections = (ee && ee.sections && ee.sections.length > 0) ? ee.sections : null;
+    if (!sections) {
+      const sb = absPos[e.sourceId];
+      const tb = absPos[e.targetId];
+      if (!sb || !tb) continue;
+      const scx = sb.x + sb.width / 2, scy = sb.y + sb.height / 2;
+      const tcx = tb.x + tb.width / 2, tcy = tb.y + tb.height / 2;
+      sections = [{ startPoint: borderPoint(sb, tcx, tcy), bendPoints: [], endPoint: borderPoint(tb, scx, scy) }];
+    }
 
     parts.push(`<g class="edge-group" data-edge-id="${esc(e.id)}" data-styled-animated="${styledAnimated}">`);
-    for (const sec of (ee.sections || [])) {
+    for (const sec of sections) {
       const rawPts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint];
       const pts = reverseLayout ? [...rawPts].reverse() : rawPts;
-      const d = pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${(pt.x + off.x).toFixed(2)} ${(pt.y + off.y).toFixed(2)}`).join(' ');
+      const d = buildPathD(pts, off);
       parts.push(`<path class="edge-base-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${sw}"${dashed ? ' stroke-dasharray="6 4"' : ''}${mid ? ` marker-end="url(#${mid})"` : ''}/>`);
       parts.push(`<path class="edge-flow-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${(sw + 0.6).toFixed(2)}" stroke-linecap="round"/>`);
     }
 
     if (e.label) {
       let lx = 0, ly = 0;
-      const lbl = (ee.labels || [])[0];
+      const lbl = (ee && ee.labels && ee.labels[0]) || null;
       if (lbl && lbl.x != null && lbl.y != null) {
         lx = lbl.x + off.x + (lbl.width || 0) / 2;
         ly = lbl.y + off.y + (lbl.height || 0) / 2;
-      } else if (ee.sections && ee.sections[0]) {
-        const s = ee.sections[0];
+      } else {
+        const s = sections[0];
         lx = (s.startPoint.x + s.endPoint.x) / 2 + off.x;
         ly = (s.startPoint.y + s.endPoint.y) / 2 + off.y;
       }
@@ -910,6 +1191,629 @@
   parts.push('</g></svg>');
 
   containerEl.innerHTML = parts.join('');
+}
+,
+    "force": async (containerEl, viewData, helpers) => {
+  containerEl.dataset.mode = 'interactive';
+  const rawNodes = viewData.nodes || [];
+  const rawEdges = viewData.edges || [];
+  if (rawNodes.length === 0) {
+    containerEl.innerHTML = '<div class="viewer-message">This view has no elements.</div>';
+    return null;
+  }
+  if (typeof d3 === 'undefined') {
+    containerEl.innerHTML = '<div class="viewer-message viewer-error">D3.js failed to load from CDN (' + helpers.escapeHtml('https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js') + '). Check network connectivity.</div>';
+    return null;
+  }
+
+  const esc = helpers.escapeHtml;
+  const renderIcon = helpers.renderIconHtml || (() => '');
+  const canvas = viewData.canvas || {};
+  const bg = canvas.background || '#f8fafc';
+  const font = canvas.font || 'Inter, system-ui, sans-serif';
+  const extensions = viewData.extensions || {};
+
+  // Exclude pure parent cluster shells from force vertices so leaf relationships stay crisp,
+  // while keeping their hierarchy metadata for grouping dimensions.
+  const childCount = {};
+  const nodeById = {};
+  for (const n of rawNodes) {
+    nodeById[n.id] = n;
+    childCount[n.id] = 0;
+  }
+  for (const n of rawNodes) {
+    if (n.parentNodeId && childCount[n.parentNodeId] != null) childCount[n.parentNodeId]++;
+  }
+  const simNodes = rawNodes
+    .filter(n => !(n.cluster && childCount[n.id] > 0))
+    .map(n => ({
+      ...n,
+      st: n.style || {},
+      topGroup: (() => {
+        let cur = n;
+        while (cur && cur.parentNodeId && nodeById[cur.parentNodeId]) cur = nodeById[cur.parentNodeId];
+        return cur ? cur.name : n.name;
+      })(),
+      w: Math.max(134, Math.min(200, (n.label || n.name || n.id).length * 7.8 + 40)),
+      h: ((n.style && n.style.icon) ? 68 : 48) + (n.sublabel ? 12 : 0)
+    }));
+  const simNodeIds = new Set(simNodes.map(n => n.id));
+  const simEdges = rawEdges
+    .filter(e => simNodeIds.has(e.sourceId) && simNodeIds.has(e.targetId))
+    .map((e, idx) => ({
+      ...e,
+      source: e.sourceId,
+      target: e.targetId,
+      linkIndex: idx
+    }));
+
+  const propKeys = Array.from(new Set(simNodes.flatMap(n => Object.keys(n.props || {})))).sort();
+  const hasHierarchy = simNodes.some(n => Boolean(n.parentNodeId));
+  const defaultDim = String(extensions.groupBy || (hasHierarchy ? 'hierarchy' : 'kind')).toLowerCase();
+  const dimensions = [
+    { value: 'hierarchy', label: 'Hierarchy' },
+    { value: 'kind', label: 'Element Kind' },
+    { value: 'tag', label: 'Primary Tag' },
+    ...propKeys.map(k => ({ value: 'prop:' + k, label: 'Property: ' + k })),
+    { value: 'none', label: 'None (Free Force)' }
+  ];
+  const initialDimension = dimensions.some(d => d.value === defaultDim) ? defaultDim : 'kind';
+
+  containerEl.innerHTML = `
+    <div class="veritas-interactive-wrap" style="background:${esc(bg)};font-family:${esc(font)};">
+      <div class="veritas-hud">
+        <label>Group by
+          <select id="d3GroupSelect">
+            ${dimensions.map(d => `<option value="${esc(d.value)}"${d.value === initialDimension ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}
+          </select>
+        </label>
+        <button type="button" class="veritas-hud-btn" id="d3ResetPinsBtn">Reset Pins</button>
+        <span class="veritas-hud-hint">Drag to pin · Double-click to release</span>
+      </div>
+      <svg class="force-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  `;
+
+  const wrap = containerEl.querySelector('.veritas-interactive-wrap');
+  const svgEl = containerEl.querySelector('svg.force-svg');
+  const groupSelect = containerEl.querySelector('#d3GroupSelect');
+  const resetPinsBtn = containerEl.querySelector('#d3ResetPinsBtn');
+  const width = Math.max(360, containerEl.clientWidth || 900);
+  const height = Math.max(300, containerEl.clientHeight || 620);
+
+  const svg = d3.select(svgEl).attr('viewBox', `0 0 ${width} ${height}`);
+  const defs = svg.append('defs');
+  defs.append('filter').attr('id', 'force-shadow').attr('x', '-10%').attr('y', '-10%').attr('width', '120%').attr('height', '125%')
+    .append('feDropShadow').attr('dx', 0).attr('dy', 2).attr('stdDeviation', 3).attr('flood-color', '#0f172a').attr('flood-opacity', 0.12);
+
+  function resolveArrowHead(e) {
+    const raw = e.style && e.style.arrowHead ? String(e.style.arrowHead).toLowerCase() : '';
+    if (raw === 'none' || raw === 'hollow' || raw === 'open' || raw === 'solid') return raw;
+    return e.directed ? 'solid' : 'none';
+  }
+  const markerMap = new Map();
+  for (const e of simEdges) {
+    const col = (e.style && e.style.stroke) || (e.implied ? '#94a3b8' : '#64748b');
+    const ak = resolveArrowHead(e);
+    if (ak === 'none') continue;
+    const key = col + '|' + ak;
+    if (!markerMap.has(key)) {
+      const mid = 'force-arrow-' + markerMap.size;
+      markerMap.set(key, mid);
+      const m = defs.append('marker').attr('id', mid).attr('viewBox', '0 0 10 10')
+        .attr('refX', 9.2).attr('refY', 5).attr('markerWidth', 7.5).attr('markerHeight', 7.5).attr('orient', 'auto-start-reverse');
+      if (ak === 'hollow') {
+        m.append('path').attr('d', 'M 0.8 1.4 L 9.2 5 L 0.8 8.6 z').attr('fill', bg).attr('stroke', col).attr('stroke-width', 1.3);
+      } else if (ak === 'open') {
+        m.append('path').attr('d', 'M 1 1.5 L 9 5 L 1 8.5').attr('fill', 'none').attr('stroke', col).attr('stroke-width', 1.5);
+      } else {
+        m.append('path').attr('d', 'M 0 1.5 L 10 5 L 0 8.5 z').attr('fill', col);
+      }
+    }
+  }
+
+  const viewport = svg.append('g').attr('class', 'force-viewport');
+  const hullsLayer = viewport.append('g').attr('class', 'force-hulls');
+  const edgesLayer = viewport.append('g').attr('class', 'force-edges');
+  const nodesLayer = viewport.append('g').attr('class', 'force-nodes');
+
+  const zoom = d3.zoom().scaleExtent([0.2, 4.0]).on('zoom', (event) => {
+    viewport.attr('transform', event.transform);
+  });
+  svg.call(zoom).on('dblclick.zoom', null);
+
+  const pairCounts = {};
+  const pairSeen = {};
+  for (const e of simEdges) {
+    const key = [e.sourceId, e.targetId].sort().join('::');
+    pairCounts[key] = (pairCounts[key] || 0) + 1;
+  }
+  for (const e of simEdges) {
+    const key = [e.sourceId, e.targetId].sort().join('::');
+    const idx = pairSeen[key] || 0;
+    pairSeen[key] = idx + 1;
+    const total = pairCounts[key];
+    e.curveOffset = total === 1 ? 0 : (idx - (total - 1) / 2) * 34;
+  }
+
+  const edgeGroups = edgesLayer.selectAll('g.edge-group')
+    .data(simEdges)
+    .join('g')
+    .attr('class', 'edge-group')
+    .attr('data-edge-id', d => d.id)
+    .attr('data-styled-animated', d => String(Boolean(d.style && d.style.animated === true)));
+
+  edgeGroups.each(function(d) {
+    const g = d3.select(this);
+    const st = d.style || {};
+    const stroke = st.stroke || (d.implied ? '#94a3b8' : '#64748b');
+    const sw = st.strokeWidth || 1.75;
+    const dashed = st.dashed || d.implied;
+    const ak = resolveArrowHead(d);
+    const mid = ak !== 'none' ? markerMap.get(stroke + '|' + ak) : null;
+    g.append('path')
+      .attr('class', 'edge-base-line')
+      .attr('fill', 'none')
+      .attr('stroke', stroke)
+      .attr('stroke-width', sw)
+      .attr('stroke-dasharray', dashed ? '6 4' : null)
+      .attr('marker-end', mid ? `url(#${mid})` : null);
+    g.append('path')
+      .attr('class', 'edge-flow-line')
+      .attr('fill', 'none')
+      .attr('stroke', stroke)
+      .attr('stroke-width', (sw + 0.7).toFixed(2))
+      .attr('stroke-linecap', 'round');
+    if (d.label) {
+      const lw = Math.max(38, d.label.length * 6.2 + 12);
+      g.append('rect').attr('class', 'force-edge-lbl-bg').attr('width', lw).attr('height', 18).attr('rx', 4)
+        .attr('fill', '#ffffff').attr('fill-opacity', 0.92).attr('stroke', '#cbd5e1').attr('stroke-width', 0.8);
+      g.append('text').attr('class', 'force-edge-lbl').attr('text-anchor', 'middle')
+        .attr('font-size', 10.5).attr('font-weight', 500).attr('fill', st.color || '#334155').text(d.label);
+    }
+  });
+
+  const nodeGroups = nodesLayer.selectAll('g.force-node')
+    .data(simNodes, d => d.id)
+    .join('g')
+    .attr('class', 'force-node')
+    .attr('data-element-id', d => d.id)
+    .attr('filter', 'url(#force-shadow)')
+    .style('cursor', 'grab');
+
+  nodeGroups.each(function(d) {
+    const g = d3.select(this);
+    const st = d.st;
+    const fill = st.fill || '#ffffff';
+    const stroke = st.stroke || '#334155';
+    const color = st.color || '#0f172a';
+    const sw = st.strokeWidth || 1.75;
+    const x = -d.w / 2, y = -d.h / 2;
+    g.append('rect')
+      .attr('x', x).attr('y', y).attr('width', d.w).attr('height', d.h)
+      .attr('rx', 12).attr('ry', 12)
+      .attr('fill', fill).attr('stroke', stroke).attr('stroke-width', sw)
+      .attr('stroke-dasharray', st.dashed ? '5 4' : null);
+
+    const iconHtml = st.icon ? renderIcon(st.icon) : '';
+    if (iconHtml) {
+      const fo = g.append('foreignObject').attr('x', x + 8).attr('y', y + 8).attr('width', d.w - 16).attr('height', 22);
+      fo.append('xhtml:div').attr('class', 'veritas-svg-icon').style('color', color).html(iconHtml);
+    }
+    const labelY = iconHtml ? (y + 42) : (d.sublabel ? -2 : 4);
+    g.append('text')
+      .attr('x', 0).attr('y', labelY)
+      .attr('text-anchor', 'middle').attr('font-size', 12.5).attr('font-weight', 600).attr('fill', color)
+      .text(d.label || d.name);
+    if (d.sublabel) {
+      g.append('text')
+        .attr('x', 0).attr('y', labelY + 14)
+        .attr('text-anchor', 'middle').attr('font-size', 10).attr('font-weight', 500).attr('opacity', 0.72).attr('fill', color)
+        .text(`[${d.sublabel}]`);
+    }
+    if (st.badge) {
+      const bw = Math.max(24, String(st.badge).length * 6.4 + 10);
+      g.append('rect').attr('x', d.w / 2 - bw - 6).attr('y', y - 8).attr('width', bw).attr('height', 16).attr('rx', 8).attr('fill', stroke);
+      g.append('text').attr('x', d.w / 2 - bw / 2 - 6).attr('y', y + 3).attr('text-anchor', 'middle')
+        .attr('font-size', 9.5).attr('font-weight', 700).attr('fill', '#ffffff').text(st.badge);
+    }
+    g.append('circle').attr('class', 'force-node-pin').attr('cx', x + 10).attr('cy', y + 10).attr('r', 4).attr('fill', '#0284c7');
+  });
+
+  let currentDimension = initialDimension;
+  let groupCenters = {};
+  const palette = ['#0284c7', '#9333ea', '#059669', '#d97706', '#e11d48', '#0891b2', '#4f46e5', '#65a30d'];
+  const groupColors = {};
+
+  function groupKeyFor(n, dim) {
+    if (dim === 'none') return null;
+    if (dim === 'hierarchy') return n.topGroup || n.kind;
+    if (dim === 'kind') return n.kind;
+    if (dim === 'tag') return (n.tags && n.tags.length) ? n.tags[0] : 'untagged';
+    if (dim.startsWith('prop:')) {
+      const prop = dim.slice(5);
+      const val = n.props && n.props[prop];
+      return val != null ? String(val) : 'unset';
+    }
+    return n.kind;
+  }
+
+  function recomputeGroupCenters(dim) {
+    const keys = [];
+    for (const n of simNodes) {
+      const k = groupKeyFor(n, dim);
+      n.groupKey = k;
+      if (k && !keys.includes(k)) keys.push(k);
+    }
+    groupCenters = {};
+    if (keys.length === 0) return;
+    const radius = Math.min(width, height) * (keys.length > 4 ? 0.31 : 0.24);
+    keys.forEach((k, i) => {
+      const angle = (2 * Math.PI * i) / keys.length - Math.PI / 2;
+      groupCenters[k] = {
+        x: keys.length === 1 ? width / 2 : width / 2 + radius * Math.cos(angle),
+        y: keys.length === 1 ? height / 2 : height / 2 + radius * Math.sin(angle),
+        color: palette[i % palette.length]
+      };
+      groupColors[k] = groupCenters[k].color;
+    });
+  }
+
+  recomputeGroupCenters(currentDimension);
+
+  function borderIntersect(node, tx, ty) {
+    const dx = tx - node.x, dy = ty - node.y;
+    if (dx === 0 && dy === 0) return { x: node.x, y: node.y };
+    const hw = node.w / 2 + 2, hh = node.h / 2 + 2;
+    const s = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
+    return { x: node.x + dx * s, y: node.y + dy * s };
+  }
+
+  function updateHulls() {
+    if (currentDimension === 'none') {
+      hullsLayer.selectAll('*').remove();
+      return;
+    }
+    const grouped = new Map();
+    for (const n of simNodes) {
+      if (!n.groupKey) continue;
+      if (!grouped.has(n.groupKey)) grouped.set(n.groupKey, []);
+      grouped.get(n.groupKey).push(n);
+    }
+    const hullData = [];
+    for (const [key, members] of grouped.entries()) {
+      const pts = [];
+      const pad = 28;
+      for (const m of members) {
+        const rx = m.w / 2 + pad, ry = m.h / 2 + pad;
+        for (let a = 0; a < 8; a++) {
+          const theta = (a * Math.PI) / 4;
+          pts.push([m.x + rx * Math.cos(theta), m.y + ry * Math.sin(theta)]);
+        }
+      }
+      const hull = d3.polygonHull(pts);
+      if (hull && hull.length >= 3) {
+        let minY = Infinity, labelX = 0;
+        for (const p of hull) {
+          if (p[1] < minY) { minY = p[1]; labelX = p[0]; }
+        }
+        hullData.push({ key, hull, color: groupColors[key] || '#64748b', labelX, labelY: minY - 6 });
+      }
+    }
+    const groups = hullsLayer.selectAll('g.force-hull-group').data(hullData, d => d.key);
+    const entered = groups.enter().append('g').attr('class', 'force-hull-group');
+    entered.append('path').attr('class', 'force-hull');
+    entered.append('text').attr('class', 'force-hull-label').attr('text-anchor', 'middle');
+    groups.exit().remove();
+
+    const merged = entered.merge(groups);
+    const lineGen = d3.line().curve(d3.curveCatmullRomClosed.alpha(0.65));
+    merged.select('path.force-hull')
+      .attr('d', d => lineGen(d.hull))
+      .attr('fill', d => d.color)
+      .attr('stroke', d => d.color);
+    merged.select('text.force-hull-label')
+      .attr('x', d => d.labelX)
+      .attr('y', d => d.labelY)
+      .attr('fill', d => d.color)
+      .text(d => d.key);
+  }
+
+  function ticked() {
+    edgeGroups.each(function(d) {
+      const s = d.source, t = d.target;
+      const dx = t.x - s.x, dy = t.y - s.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist, ny = dx / dist;
+      const cx = (s.x + t.x) / 2 + nx * d.curveOffset;
+      const cy = (s.y + t.y) / 2 + ny * d.curveOffset;
+      const p0 = borderIntersect(s, cx, cy);
+      const p1 = borderIntersect(t, cx, cy);
+      const pathD = d.curveOffset === 0
+        ? `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`
+        : `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      const g = d3.select(this);
+      g.select('.edge-base-line').attr('d', pathD);
+      g.select('.edge-flow-line').attr('d', pathD);
+      if (d.label) {
+        const lx = 0.25 * p0.x + 0.5 * cx + 0.25 * p1.x;
+        const ly = 0.25 * p0.y + 0.5 * cy + 0.25 * p1.y;
+        const rect = g.select('.force-edge-lbl-bg');
+        const lw = Number(rect.attr('width'));
+        rect.attr('x', lx - lw / 2).attr('y', ly - 9);
+        g.select('.force-edge-lbl').attr('x', lx).attr('y', ly + 3.5);
+      }
+    });
+    nodeGroups.attr('transform', d => `translate(${d.x.toFixed(1)}, ${d.y.toFixed(1)})`);
+    updateHulls();
+  }
+
+  const simulation = d3.forceSimulation(simNodes)
+    .force('link', d3.forceLink(simEdges).id(d => d.id).distance(185).strength(0.5))
+    .force('charge', d3.forceManyBody().strength(-720))
+    .force('collide', d3.forceCollide().radius(d => Math.hypot(d.w, d.h) / 2 + 18).iterations(2))
+    .force('x', d3.forceX(d => (d.groupKey && groupCenters[d.groupKey]) ? groupCenters[d.groupKey].x : width / 2)
+      .strength(() => currentDimension === 'none' ? 0.05 : 0.24))
+    .force('y', d3.forceY(d => (d.groupKey && groupCenters[d.groupKey]) ? groupCenters[d.groupKey].y : height / 2)
+      .strength(() => currentDimension === 'none' ? 0.05 : 0.24))
+    .on('tick', ticked);
+
+  for (let i = 0; i < 120; i++) simulation.tick();
+  ticked();
+
+  const drag = d3.drag()
+    .on('start', (event, d) => {
+      if (!event.active) simulation.alphaTarget(0.25).restart();
+      d.fx = d.x; d.fy = d.y;
+      nodeGroups.filter(n => n === d).classed('is-pinned', true);
+    })
+    .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+    .on('end', (event) => {
+      if (!event.active) simulation.alphaTarget(0);
+    });
+  nodeGroups.call(drag)
+    .on('click', (event, d) => {
+      event.stopPropagation();
+      helpers.selectElement(d.id);
+    })
+    .on('dblclick', (event, d) => {
+      event.stopPropagation();
+      d.fx = null; d.fy = null;
+      d3.select(event.currentTarget).classed('is-pinned', false);
+      simulation.alpha(0.35).restart();
+    });
+
+  groupSelect.addEventListener('change', () => {
+    currentDimension = groupSelect.value;
+    recomputeGroupCenters(currentDimension);
+    simulation.force('x', d3.forceX(d => (d.groupKey && groupCenters[d.groupKey]) ? groupCenters[d.groupKey].x : width / 2)
+      .strength(() => currentDimension === 'none' ? 0.05 : 0.26));
+    simulation.force('y', d3.forceY(d => (d.groupKey && groupCenters[d.groupKey]) ? groupCenters[d.groupKey].y : height / 2)
+      .strength(() => currentDimension === 'none' ? 0.05 : 0.26));
+    simulation.alpha(0.85).restart();
+  });
+
+  resetPinsBtn.addEventListener('click', () => {
+    for (const n of simNodes) { n.fx = null; n.fy = null; }
+    nodeGroups.classed('is-pinned', false);
+    simulation.alpha(0.75).restart();
+  });
+
+  function fitGraph() {
+    const box = viewport.node().getBBox();
+    if (!box || box.width <= 0 || box.height <= 0) return;
+    const sw = wrap.clientWidth || width, sh = wrap.clientHeight || height;
+    const pad = 48;
+    const nextScale = Math.max(0.2, Math.min(1.25, Math.min((sw - pad) / box.width, (sh - pad) / box.height)));
+    const nextTx = sw / 2 - (box.x + box.width / 2) * nextScale;
+    const nextTy = sh / 2 - (box.y + box.height / 2) * nextScale;
+    svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity.translate(nextTx, nextTy).scale(nextScale));
+  }
+
+  return {
+    fit: fitGraph,
+    zoomIn: () => svg.transition().duration(180).call(zoom.scaleBy, 1.25),
+    zoomOut: () => svg.transition().duration(180).call(zoom.scaleBy, 0.8),
+    destroy: () => { simulation.stop(); }
+  };
+}
+,
+    "force3d": async (containerEl, viewData, helpers) => {
+  containerEl.dataset.mode = 'interactive';
+  const rawNodes = viewData.nodes || [];
+  const rawEdges = viewData.edges || [];
+  if (rawNodes.length === 0) {
+    containerEl.innerHTML = '<div class="viewer-message">This view has no elements.</div>';
+    return null;
+  }
+  if (typeof ForceGraph3D === 'undefined') {
+    containerEl.innerHTML = '<div class="viewer-message viewer-error">3D Force Graph failed to load from CDN (' + helpers.escapeHtml('https://cdn.jsdelivr.net/npm/3d-force-graph@1.77.0/dist/3d-force-graph.min.js') + '). Check network connectivity.</div>';
+    return null;
+  }
+
+  const esc = helpers.escapeHtml;
+  const extensions = viewData.extensions || {};
+  const nodeById = {};
+  const childCount = {};
+  for (const n of rawNodes) { nodeById[n.id] = n; childCount[n.id] = 0; }
+  for (const n of rawNodes) {
+    if (n.parentNodeId && childCount[n.parentNodeId] != null) childCount[n.parentNodeId]++;
+  }
+
+  const graphNodes = rawNodes
+    .filter(n => !(n.cluster && childCount[n.id] > 0))
+    .map(n => ({
+      ...n,
+      st: n.style || {},
+      searchHay: [n.id, n.name, n.kind, n.description, ...(n.tags || [])].join(' ').toLowerCase()
+    }));
+  const nodeIdSet = new Set(graphNodes.map(n => n.id));
+  const graphLinks = rawEdges
+    .filter(e => nodeIdSet.has(e.sourceId) && nodeIdSet.has(e.targetId))
+    .map(e => ({
+      ...e,
+      source: e.sourceId,
+      target: e.targetId,
+      st: e.style || {}
+    }));
+
+  const propKeys = Array.from(new Set(graphNodes.flatMap(n => Object.keys(n.props || {})))).sort();
+  const dimensions = [
+    { value: 'kind', label: 'Z-Axis: Element Kind' },
+    { value: 'depth', label: 'Z-Axis: Hierarchy Depth' },
+    { value: 'tag', label: 'Z-Axis: Primary Tag' },
+    ...propKeys.map(k => ({ value: 'prop:' + k, label: 'Z-Axis: ' + k })),
+    { value: 'none', label: 'Free 3D Force' }
+  ];
+  const reqDim = String(extensions.stratifyBy || 'kind').toLowerCase();
+  const initialDim = dimensions.some(d => d.value === reqDim) ? reqDim : 'kind';
+
+  containerEl.innerHTML = `
+    <div class="force3d-wrap">
+      <div class="veritas-hud">
+        <label>Dimension
+          <select id="f3dDimSelect">
+            ${dimensions.map(d => `<option value="${esc(d.value)}"${d.value === initialDim ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}
+          </select>
+        </label>
+        <button type="button" class="veritas-hud-btn" id="f3dFitBtn">Re-center</button>
+        <span class="veritas-hud-hint">Drag orbit · Scroll zoom · Click node to fly</span>
+      </div>
+      <div class="force3d-canvas" id="f3dCanvasHost"></div>
+      <div class="force3d-legend" id="f3dLegend"></div>
+    </div>
+  `;
+
+  const wrapEl = containerEl.querySelector('.force3d-wrap');
+  const hostEl = containerEl.querySelector('#f3dCanvasHost');
+  const dimSelect = containerEl.querySelector('#f3dDimSelect');
+  const fitBtn = containerEl.querySelector('#f3dFitBtn');
+  const legendEl = containerEl.querySelector('#f3dLegend');
+
+  const layerPalette = ['#38bdf8', '#a855f7', '#22c55e', '#f59e0b', '#fb7185', '#2dd4bf', '#818cf8'];
+  let activeDim = initialDim;
+  let searchQuery = '';
+  let flowMode = 'off';
+
+  function planeKey(n, dim) {
+    if (dim === 'none') return null;
+    if (dim === 'kind') return n.kind;
+    if (dim === 'depth') return `Depth ${n.depth || 0}`;
+    if (dim === 'tag') return (n.tags && n.tags.length) ? n.tags[0] : 'untagged';
+    if (dim.startsWith('prop:')) {
+      const p = dim.slice(5);
+      const val = n.props && n.props[p];
+      return val != null ? String(val) : 'unset';
+    }
+    return n.kind;
+  }
+
+  let planeColorMap = {};
+  function applyStratification(dim) {
+    activeDim = dim;
+    const keys = [];
+    for (const n of graphNodes) {
+      const k = planeKey(n, dim);
+      n.planeKey = k;
+      if (k && !keys.includes(k)) keys.push(k);
+    }
+    planeColorMap = {};
+    const step = 115;
+    keys.forEach((k, idx) => {
+      const z = (idx - (keys.length - 1) / 2) * step;
+      planeColorMap[k] = { z, color: layerPalette[idx % layerPalette.length] };
+    });
+    for (const n of graphNodes) {
+      if (dim === 'none' || !n.planeKey) {
+        n.fz = undefined;
+      } else {
+        n.fz = planeColorMap[n.planeKey].z;
+      }
+    }
+    legendEl.innerHTML = keys.length
+      ? keys.map((k, idx) => `<span class="force3d-legend-item"><span class="force3d-swatch" style="background:${planeColorMap[k].color};"></span>${esc(k)} (Z${idx + 1})</span>`).join('')
+      : '<span class="force3d-legend-item">Free 3D force simulation</span>';
+  }
+
+  applyStratification(initialDim);
+
+  function nodeColorFor(n) {
+    if (searchQuery && !n.searchHay.includes(searchQuery)) return 'rgba(100,116,139,0.22)';
+    const s = n.st && n.st.stroke;
+    if (s && s !== '#475569' && s !== '#334155') return s;
+    return (n.planeKey && planeColorMap[n.planeKey]) ? planeColorMap[n.planeKey].color : '#38bdf8';
+  }
+
+  const graph = ForceGraph3D()(hostEl)
+    .width(wrapEl.clientWidth || 860)
+    .height(wrapEl.clientHeight || 580)
+    .backgroundColor('#0b1120')
+    .graphData({ nodes: graphNodes, links: graphLinks })
+    .nodeLabel(n => `<div style="background:rgba(15,23,42,0.92);border:1px solid #475569;padding:6px 9px;border-radius:6px;font-family:sans-serif;font-size:12px;"><strong>${esc(n.name)}</strong><br/><span style="color:#94a3b8;">${esc(n.kind)} · ${esc(n.id)}</span></div>`)
+    .nodeColor(nodeColorFor)
+    .nodeVal(n => n.st && n.st.badge ? 10 : 6)
+    .nodeOpacity(0.92)
+    .linkColor(l => (l.st && l.st.stroke) || (l.implied ? '#64748b' : '#94a3b8'))
+    .linkOpacity(0.55)
+    .linkWidth(l => (l.st && l.st.strokeWidth) || 1.4)
+    .linkDirectionalArrowLength(l => l.directed ? 4.5 : 0)
+    .linkDirectionalArrowRelPos(1)
+    .linkDirectionalParticles(l => (flowMode === 'all' || (flowMode === 'styled' && l.st && l.st.animated)) ? 3 : 0)
+    .linkDirectionalParticleSpeed(0.006)
+    .linkDirectionalParticleWidth(2.4)
+    .onNodeClick(node => {
+      helpers.selectElement(node.id);
+      const dist = 120;
+      const distRatio = 1 + dist / (Math.hypot(node.x || 1, node.y || 1, node.z || 1) || 1);
+      graph.cameraPosition(
+        { x: (node.x || 0) * distRatio, y: (node.y || 0) * distRatio, z: (node.z || 0) * distRatio },
+        node,
+        700
+      );
+    });
+
+  graph.d3Force('charge').strength(-260);
+  setTimeout(() => graph.zoomToFit(450, 48), 250);
+
+  const resizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(() => {
+        graph.width(wrapEl.clientWidth || 640).height(wrapEl.clientHeight || 480);
+      })
+    : null;
+  if (resizeObserver) resizeObserver.observe(wrapEl);
+
+  dimSelect.addEventListener('change', () => {
+    applyStratification(dimSelect.value);
+    graph.nodeColor(nodeColorFor);
+    graph.d3ReheatSimulation();
+    setTimeout(() => graph.zoomToFit(450, 48), 300);
+  });
+  fitBtn.addEventListener('click', () => graph.zoomToFit(450, 48));
+
+  return {
+    fit: () => graph.zoomToFit(400, 48),
+    zoomIn: () => {
+      const pos = graph.cameraPosition();
+      graph.cameraPosition({ x: pos.x * 0.78, y: pos.y * 0.78, z: pos.z * 0.78 }, undefined, 250);
+    },
+    zoomOut: () => {
+      const pos = graph.cameraPosition();
+      graph.cameraPosition({ x: pos.x * 1.28, y: pos.y * 1.28, z: pos.z * 1.28 }, undefined, 250);
+    },
+    setFlowMode: mode => {
+      flowMode = mode;
+      graph.linkDirectionalParticles(l => (flowMode === 'all' || (flowMode === 'styled' && l.st && l.st.animated)) ? 3 : 0);
+    },
+    filter: q => {
+      searchQuery = q || '';
+      graph.nodeColor(nodeColorFor);
+    },
+    destroy: () => {
+      if (resizeObserver) resizeObserver.disconnect();
+      if (typeof graph._destructor === 'function') graph._destructor();
+      else graph.pauseAnimation();
+    }
+  };
 }
 ,
     "model": (containerEl, viewData, helpers) => {
@@ -1071,6 +1975,7 @@
   let currentKey = "landscape";
   let flowMode = 'off';
   let hasStyledAnimated = false;
+  let activeViewerController = null;
   let scale = 1, tx = 20, ty = 20, dragging = false, startX = 0, startY = 0;
 
   const stage = document.getElementById('stage');
@@ -1084,12 +1989,16 @@
   const closeSidebarBtn = document.getElementById('closeSidebarBtn');
   const closeInspectorBtn = document.getElementById('closeInspectorBtn');
   const compactMedia = window.matchMedia('(max-width: 960px), (max-height: 520px)');
+  const exportSvgBtn = document.getElementById('exportSvgBtn');
+  const zoomInBtn = document.getElementById('zoomInBtn');
+  const zoomOutBtn = document.getElementById('zoomOutBtn');
+  const fitBtn = document.getElementById('fitBtn');
   const canvasButtons = [
     flowAnimBtn,
-    document.getElementById('zoomInBtn'),
-    document.getElementById('zoomOutBtn'),
-    document.getElementById('fitBtn'),
-    document.getElementById('exportSvgBtn')
+    zoomInBtn,
+    zoomOutBtn,
+    fitBtn,
+    exportSvgBtn
   ];
 
   function isCompactViewport() {
@@ -1148,8 +2057,12 @@
     return mount.dataset.mode === 'document';
   }
 
+  function isInteractiveMode() {
+    return mount.dataset.mode === 'interactive';
+  }
+
   function applyTransform() {
-    if (isDocumentMode()) {
+    if (isDocumentMode() || isInteractiveMode()) {
       mount.style.transform = 'none';
       return;
     }
@@ -1160,6 +2073,10 @@
   function fitToStage() {
     if (isDocumentMode()) {
       mount.style.transform = 'none';
+      return;
+    }
+    if (activeViewerController && typeof activeViewerController.fit === 'function') {
+      activeViewerController.fit();
       return;
     }
     const svg = mount.querySelector('svg');
@@ -1182,6 +2099,9 @@
       const shouldAnimate = flowMode === 'all' || (flowMode === 'styled' && g.dataset.styledAnimated === 'true');
       g.classList.toggle('is-animated', shouldAnimate);
     });
+    if (activeViewerController && typeof activeViewerController.setFlowMode === 'function') {
+      activeViewerController.setFlowMode(flowMode);
+    }
     const labelMap = { off: 'Flow: Off', styled: 'Flow: Styled', all: 'Flow: All' };
     flowAnimBtn.textContent = labelMap[flowMode] || 'Flow: Off';
     flowAnimBtn.classList.toggle('btn-active', flowMode !== 'off');
@@ -1193,6 +2113,9 @@
     if (!node) return;
     mount.querySelectorAll('.selected-node').forEach(el => el.classList.remove('selected-node'));
     mount.querySelectorAll(`[data-element-id="${CSS.escape(id)}"]`).forEach(el => el.classList.add('selected-node'));
+    if (activeViewerController && typeof activeViewerController.selectElement === 'function') {
+      activeViewerController.selectElement(id);
+    }
 
     const tagsHtml = (node.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '<span style="color:var(--muted)">none</span>';
     const propsEntries = Object.entries(node.props || {});
@@ -1245,6 +2168,9 @@
       const hay = [node.id, node.name, node.kind, node.description, ...(node.tags || [])].join(' ').toLowerCase();
       el.classList.toggle('dimmed', !hay.includes(q));
     });
+    if (activeViewerController && typeof activeViewerController.filter === 'function') {
+      activeViewerController.filter(q);
+    }
   }
 
   async function switchView(key) {
@@ -1252,6 +2178,10 @@
     document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.viewKey === key));
     const vd = VIEW_DATA[key];
     if (!vd) return;
+    if (activeViewerController && typeof activeViewerController.destroy === 'function') {
+      try { activeViewerController.destroy(); } catch (_) {}
+    }
+    activeViewerController = null;
     mount.dataset.mode = 'canvas';
     mount.innerHTML = '<div class="viewer-message">Rendering diagram...</div>';
     inspectorBody.innerHTML = `<div class="section-title">View</div>
@@ -1266,14 +2196,22 @@
       return;
     }
     try {
-      await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
+      const controller = await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
+      if (controller && typeof controller === 'object') {
+        activeViewerController = controller;
+      }
     } catch (err) {
       mount.innerHTML = `<div class="viewer-message viewer-error">Viewer error: ${esc(err && err.message ? err.message : String(err))}</div>`;
     }
 
     const docMode = isDocumentMode();
+    const interactiveMode = isInteractiveMode();
     stage.classList.toggle('document-mode', docMode);
+    stage.classList.toggle('interactive-mode', interactiveMode);
     canvasButtons.forEach(btn => { btn.style.display = docMode ? 'none' : ''; });
+    if (interactiveMode && !mount.querySelector('svg')) {
+      exportSvgBtn.style.display = 'none';
+    }
     if (docMode) stage.scrollTop = 0;
 
     hasStyledAnimated = (vd.edges || []).some(e => e.style && e.style.animated === true);
@@ -1342,11 +2280,12 @@
     if (e.key === 'Escape') closeDrawers();
   });
   stage.addEventListener('click', e => {
+    if (isInteractiveMode()) return;
     const target = e.target.closest('[data-element-id]');
     if (target) inspectElement(target.getAttribute('data-element-id'));
   });
   stage.addEventListener('mousedown', e => {
-    if (isDocumentMode() || e.target.closest('[data-element-id]')) return;
+    if (isDocumentMode() || isInteractiveMode() || e.target.closest('[data-element-id]')) return;
     dragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
     stage.classList.add('dragging');
   });
@@ -1362,7 +2301,7 @@
     return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
   }
   stage.addEventListener('touchstart', e => {
-    if (isDocumentMode()) return;
+    if (isDocumentMode() || isInteractiveMode()) return;
     if (e.touches.length === 1) {
       touchMode = 'pan';
       touchMoved = false;
@@ -1383,7 +2322,7 @@
     }
   }, { passive: true });
   stage.addEventListener('touchmove', e => {
-    if (isDocumentMode() || !touchMode) return;
+    if (isDocumentMode() || isInteractiveMode() || !touchMode) return;
     if (touchMode === 'pan' && e.touches.length === 1) {
       const dx = e.touches[0].clientX - touchOriginX;
       const dy = e.touches[0].clientY - touchOriginY;
@@ -1412,15 +2351,29 @@
   stage.addEventListener('touchcancel', () => { touchMode = null; });
 
   stage.addEventListener('wheel', e => {
-    if (isDocumentMode()) return;
+    if (isDocumentMode() || isInteractiveMode()) return;
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.12 : 0.9;
     scale = Math.max(0.15, Math.min(5.0, scale * factor));
     applyTransform();
   }, { passive: false });
-  document.getElementById('zoomInBtn').addEventListener('click', () => { scale = Math.min(5.0, scale * 1.2); applyTransform(); });
-  document.getElementById('zoomOutBtn').addEventListener('click', () => { scale = Math.max(0.15, scale / 1.2); applyTransform(); });
-  document.getElementById('fitBtn').addEventListener('click', fitToStage);
+  zoomInBtn.addEventListener('click', () => {
+    if (activeViewerController && typeof activeViewerController.zoomIn === 'function') {
+      activeViewerController.zoomIn();
+    } else {
+      scale = Math.min(5.0, scale * 1.2);
+      applyTransform();
+    }
+  });
+  zoomOutBtn.addEventListener('click', () => {
+    if (activeViewerController && typeof activeViewerController.zoomOut === 'function') {
+      activeViewerController.zoomOut();
+    } else {
+      scale = Math.max(0.15, scale / 1.2);
+      applyTransform();
+    }
+  });
+  fitBtn.addEventListener('click', fitToStage);
   let resizeTimer = null;
   function handleViewportResize() {
     if (!isCompactViewport()) closeDrawers();

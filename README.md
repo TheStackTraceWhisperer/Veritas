@@ -5,8 +5,9 @@ An extensible, Structurizr-inspired hierarchical graph modeling &amp; HTML/CSS/J
 ## Live Interactive Previews
 
 - [Examples Index](https://thestacktracewhisperer.github.io/Veritas/)
-- [Acme Commerce Platform (4 views)](https://thestacktracewhisperer.github.io/Veritas/commerce.html)
-- [Orders Control &amp; Data Flow (3 views)](https://thestacktracewhisperer.github.io/Veritas/orders-flow.html)
+- [Acme Commerce Platform (6 views)](https://thestacktracewhisperer.github.io/Veritas/commerce.html)
+- [Orders Control &amp; Data Flow (5 views)](https://thestacktracewhisperer.github.io/Veritas/orders-flow.html)
+- [Layout &amp; Viewer Showcase (11 views — all ELK algorithms + D3 Force, Cytoscape, and 3D WebGL)](https://thestacktracewhisperer.github.io/Veritas/layout-showcase.html)
 
 ## Architecture
 
@@ -16,7 +17,7 @@ Multi-module Java 25 Maven reactor:
   - `veritas.model`: Generic hierarchical graph (`Model`, `Element`, `Relationship`), custom user-defined domain vocabularies (`veritas.model.vocabulary`), and validation with exact source spans (`veritas.model.validation`). No built-in C4 assumptions—every element and relation kind is user-defined.
   - `veritas.view`: Declarative `ViewSpecification`, themes/rules (`veritas.view.style`), and `ViewProjector` (`veritas.view.projection`) resolving ancestor hierarchies, neighbor expansion, and implied relationship roll-ups.
   - `veritas.extension`: Extensibility SPI (`ModelExtension`, `ViewExtension`, `ViewTransform`, `ImpliedRelationshipStrategy`).
-  - `veritas.render`: Pluggable `HtmlViewer` SPI + `HtmlRenderer` + built-in viewers (`veritas.render.viewer.ElkGraphViewer` using pinned **ELK.js `0.13.0`** from jsDelivr CDN with animated flow edges, and `ModelListingViewer` for inspectable tabular/JSON output), with built-in **Font Awesome 6 Free** (`icon = "fa-solid fa-database"`) and custom webfont icon stylesheet (`canvas { iconFont = "https://..." }`) support integrated across ELK nodes/clusters, the Model Listing view, and the Inspector.
+  - `veritas.render`: Pluggable `HtmlViewer` SPI + `HtmlRenderer` + built-in viewers (`ElkGraphViewer` exposing `layered`, `stress`, `radial`, `mrtree`, `force`, `box`, and `rectpacking` plus `orthogonal`/`polyline`/`splines` edge routing via **ELK.js `0.13.0`**; `ForceDirectedGraphViewer` for interactive 2D **D3 `7.9.0`** multi-dimensional clustering; `CytoscapeGraphViewer` for **Cytoscape.js `3.30.4`** compound physics &amp; neighborhood spotlight; `ThreeDimensionalForceGraphViewer` for **3D Force Graph `1.77.0`** WebGL stratified layers; and `ModelListingViewer` for tabular/JSON catalog output), with built-in **Font Awesome 6 Free** (`icon = "fa-solid fa-database"`) and custom webfont icon stylesheet (`canvas { iconFont = "https://..." }`) support.
 - **`veritas-dsl-antlr`**: Keyword-free ANTLR4 `.vrt` parser, fault-tolerant semantic analyzer (`VeritasCompiler`, `VeritasEngine`), cross-file `import` resolution (`SourceResolver`), `SymbolTable`, and Levenshtein `"Did you mean ...?"` quick fixes.
 - **`veritas-cli`**: Standalone shaded CLI executable (`validate` and `render`) compiling `.vrt` workspaces to interactive HTML.
 - **`veritas-lsp`**: Standalone shaded LSP stdio server powered by LSP4J providing:
@@ -38,7 +39,8 @@ Validate `.vrt` example workspaces:
 ```bash
 java -jar veritas-cli/target/veritas-cli-0.1.0-SNAPSHOT.jar validate \
   examples/commerce/views.vrt \
-  examples/orders-flow/orders.vrt
+  examples/orders-flow/orders.vrt \
+  examples/layout-showcase/showcase.vrt
 ```
 
 Render all examples into `docs/` (for GitHub Pages and local browsing):

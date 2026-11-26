@@ -1,8 +1,11 @@
 package veritas.render;
 
 import veritas.model.ModelDslException;
+import veritas.render.viewer.CytoscapeGraphViewer;
 import veritas.render.viewer.ElkGraphViewer;
+import veritas.render.viewer.ForceDirectedGraphViewer;
 import veritas.render.viewer.ModelListingViewer;
+import veritas.render.viewer.ThreeDimensionalForceGraphViewer;
 import veritas.view.ResolvedView;
 import veritas.view.ViewSet;
 import veritas.view.style.CanvasStyle;
@@ -35,14 +38,17 @@ public final class HtmlRenderer {
     private final String defaultViewerName;
 
     public HtmlRenderer() {
-        this(defaultViewerMap(), ResolvedView.DEFAULT_VIEWER);
+        this(defaultViewers(), ResolvedView.DEFAULT_VIEWER);
     }
 
-    private static Map<String, HtmlViewer> defaultViewerMap() {
+    public static Map<String, HtmlViewer> defaultViewers() {
         Map<String, HtmlViewer> defaults = new LinkedHashMap<>();
         defaults.put("elk", new ElkGraphViewer());
+        defaults.put("force", new ForceDirectedGraphViewer());
+        defaults.put("cytoscape", new CytoscapeGraphViewer());
+        defaults.put("force3d", new ThreeDimensionalForceGraphViewer());
         defaults.put("model", new ModelListingViewer());
-        return defaults;
+        return Collections.unmodifiableMap(defaults);
     }
 
     public HtmlRenderer(Map<String, HtmlViewer> viewers, String defaultViewerName) {

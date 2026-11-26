@@ -118,11 +118,24 @@ views "Orders Flow Views" {
         include *
     }
 
+    view smooth-flow "Splined Flow Routing" {
+        description = "ELK layered layout with smooth cubic spline edge routing"
+        direction = LR
+        edgeRouting = "splines"
+        include *
+    }
+
     view data-flow "Data Flow Only" {
         direction = LR
         animateEdges = true
         edges tag=data-flow
         include svc, repo-impl, orders-tbl, order-topic
+    }
+
+    view compound-explorer "Compound Cluster Explorer (Cytoscape)" {
+        description = "Drag classes inside package boxes and tap any node to spotlight its neighborhood"
+        viewer = cytoscape
+        include *
     }
 
     view model-catalog "Raw Model Catalog" {

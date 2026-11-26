@@ -5,8 +5,6 @@ import veritas.model.ModelDslException;
 import veritas.model.validation.ValidationIssue;
 import veritas.render.HtmlRenderer;
 import veritas.render.HtmlViewer;
-import veritas.render.viewer.ElkGraphViewer;
-import veritas.render.viewer.ModelListingViewer;
 import veritas.view.ResolvedView;
 import veritas.view.ViewSet;
 
@@ -29,11 +27,7 @@ public final class VeritasEngine {
     private final HtmlRenderer htmlRenderer;
 
     private VeritasEngine(Builder builder) {
-        Map<String, HtmlViewer> viewers = new LinkedHashMap<>();
-        ElkGraphViewer elkViewer = new ElkGraphViewer();
-        ModelListingViewer modelViewer = new ModelListingViewer();
-        viewers.put(elkViewer.name().toLowerCase(Locale.ROOT), elkViewer);
-        viewers.put(modelViewer.name().toLowerCase(Locale.ROOT), modelViewer);
+        Map<String, HtmlViewer> viewers = new LinkedHashMap<>(HtmlRenderer.defaultViewers());
         viewers.putAll(builder.customViewers);
         this.htmlRenderer = new HtmlRenderer(viewers, builder.defaultViewer);
         this.compiler = new VeritasCompiler(viewers.keySet());

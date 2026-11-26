@@ -167,7 +167,7 @@ class VeritasLanguageServerTest {
                 new TextDocumentIdentifier(modelUri), new Position(9, 12), new CompletionContext())).get().getLeft();
         assertTrue(identifierItems.stream().anyMatch(item -> item.getLabel().equals("svc")));
 
-        // 7b. Completion after 'icon = ', 'layout = ', and 'arrowHead = ' offers styled values
+        // 7b. Completion after 'icon = ', 'layout = ', 'arrowHead = ', 'viewer = ', 'algorithm = ', 'edgeRouting = '
         String stylingViews = """
                 import "model.vrt"
                 views {
@@ -179,6 +179,11 @@ class VeritasLanguageServerTest {
                             layout = 
                             arrowHead = 
                         }
+                    }
+                    view main {
+                        viewer = 
+                        algorithm = 
+                        edgeRouting = 
                     }
                 }
                 """;
@@ -196,6 +201,19 @@ class VeritasLanguageServerTest {
         List<CompletionItem> arrowHeadItems = server.getTextDocumentService().completion(new CompletionParams(
                 new TextDocumentIdentifier(viewsUri), new Position(8, 24), new CompletionContext())).get().getLeft();
         assertTrue(arrowHeadItems.stream().anyMatch(item -> item.getLabel().equals("\"hollow\"")));
+
+        List<CompletionItem> viewerItems = server.getTextDocumentService().completion(new CompletionParams(
+                new TextDocumentIdentifier(viewsUri), new Position(12, 20), new CompletionContext())).get().getLeft();
+        assertTrue(viewerItems.stream().anyMatch(item -> item.getLabel().equals("force3d")));
+        assertTrue(viewerItems.stream().anyMatch(item -> item.getLabel().equals("cytoscape")));
+
+        List<CompletionItem> algorithmItems = server.getTextDocumentService().completion(new CompletionParams(
+                new TextDocumentIdentifier(viewsUri), new Position(13, 25), new CompletionContext())).get().getLeft();
+        assertTrue(algorithmItems.stream().anyMatch(item -> item.getLabel().equals("\"radial\"")));
+
+        List<CompletionItem> routingItems = server.getTextDocumentService().completion(new CompletionParams(
+                new TextDocumentIdentifier(viewsUri), new Position(14, 25), new CompletionContext())).get().getLeft();
+        assertTrue(routingItems.stream().anyMatch(item -> item.getLabel().equals("\"splines\"")));
 
         // 8. DocumentSymbol lists elements & kinds in model.vrt
         List<Either<SymbolInformation, DocumentSymbol>> documentSymbols =

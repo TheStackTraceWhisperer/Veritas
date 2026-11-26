@@ -31,9 +31,13 @@ public final class CompletionProvider {
             "\"fa-solid fa-gear\"", "\"fa-solid fa-diagram-project\""
     );
     private static final List<String> DIRECTIONS = List.of("TB", "LR", "BT", "RL");
+    private static final List<String> ALGORITHMS = List.of(
+            "\"layered\"", "\"stress\"", "\"mrtree\"", "\"radial\"", "\"force\"", "\"box\"", "\"rectpacking\""
+    );
+    private static final List<String> EDGE_ROUTINGS = List.of("\"orthogonal\"", "\"polyline\"", "\"splines\"");
     private static final List<String> EDGE_LAYOUTS = List.of("\"forward\"", "\"reverse\"");
     private static final List<String> ARROW_HEADS = List.of("\"solid\"", "\"hollow\"", "\"open\"", "\"none\"");
-    private static final List<String> VIEWERS = List.of("elk", "model");
+    private static final List<String> VIEWERS = List.of("elk", "force", "cytoscape", "force3d", "model");
 
     private CompletionProvider() {
     }
@@ -67,6 +71,8 @@ public final class CompletionProvider {
     private static boolean isPropertyValueContext(String linePrefix) {
         return linePrefix.matches(".*\\bviewer\\s*=\\s*[A-Za-z0-9_-]*$")
                 || linePrefix.matches(".*\\bdirection\\s*=\\s*[A-Za-z0-9_-]*$")
+                || linePrefix.matches(".*\\balgorithm\\s*=\\s*\"?[A-Za-z0-9_-]*$")
+                || linePrefix.matches(".*\\bedgeRouting\\s*=\\s*\"?[A-Za-z0-9_-]*$")
                 || linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$")
                 || linePrefix.matches(".*\\bicon\\s*=\\s*\"?[A-Za-z0-9_ :-]*$")
                 || linePrefix.matches(".*\\blayout\\s*=\\s*\"?[A-Za-z0-9_-]*$")
@@ -97,6 +103,12 @@ public final class CompletionProvider {
         } else if (linePrefix.matches(".*\\bdirection\\s*=\\s*[A-Za-z0-9_-]*$")) {
             DIRECTIONS.forEach(direction ->
                     items.add(item(direction, CompletionItemKind.EnumMember, "Layout direction")));
+        } else if (linePrefix.matches(".*\\balgorithm\\s*=\\s*\"?[A-Za-z0-9_-]*$")) {
+            ALGORITHMS.forEach(algorithm ->
+                    items.add(item(algorithm, CompletionItemKind.Value, "ELK layout algorithm")));
+        } else if (linePrefix.matches(".*\\bedgeRouting\\s*=\\s*\"?[A-Za-z0-9_-]*$")) {
+            EDGE_ROUTINGS.forEach(routing ->
+                    items.add(item(routing, CompletionItemKind.Value, "ELK edge routing style")));
         } else if (linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$")) {
             SHAPES.forEach(shape -> items.add(item(shape, CompletionItemKind.Value, "Node shape")));
         } else if (linePrefix.matches(".*\\bicon\\s*=\\s*\"?[A-Za-z0-9_ :-]*$")) {

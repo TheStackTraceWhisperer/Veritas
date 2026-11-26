@@ -1,0 +1,41 @@
+.force3d-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b1120;
+}
+.force3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.force3d-legend {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 12;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+}
+.force3d-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.force3d-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}

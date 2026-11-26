@@ -1,0 +1,287 @@
+model "Cloud Telemetry & Edge Platform" {
+    description = "Multi-dimensional cloud platform model showcasing all ELK algorithms plus D3 Force, Cytoscape.js, and 3D Force Graph viewers"
+
+    vocabulary cloud_platform {
+        kind zone [boundary] {
+            allows service, gateway, store, queue
+        }
+        kind gateway [edge]
+        kind service [compute]
+        kind store [storage]
+        kind queue [async]
+        kind external [external]
+
+        relation routes [traffic]
+        relation calls [sync]
+        relation publishes [async, data-flow]
+        relation consumes [async, data-flow]
+        relation reads [data-flow, back-flow]
+        relation writes [data-flow]
+        relation replicates [sync, undirected]
+    }
+
+    external web-client "Browser / Mobile Client" [edge] {
+        owner = "channels"
+        region = "global"
+        tier = "edge"
+    }
+    external cdn-edge "CDN Edge PoP" [edge] {
+        owner = "infra"
+        region = "global"
+        tier = "edge"
+    }
+
+    zone us-east "US-East Primary Region" {
+        gateway api-gw "API Gateway" [critical] {
+            owner = "platform"
+            region = "us-east"
+            tier = "ingress"
+        }
+        service auth-svc "Auth Service" [critical] {
+            owner = "security"
+            region = "us-east"
+            tier = "core"
+            tech = "Java 25"
+        }
+        service ingest-svc "Telemetry Ingest" [critical] {
+            owner = "telemetry"
+            region = "us-east"
+            tier = "compute"
+            tech = "Java 25"
+        }
+        service alert-svc "Alert Evaluator" {
+            owner = "observability"
+            region = "us-east"
+            tier = "compute"
+            tech = "Java 25"
+        }
+        service query-svc "Query API" {
+            owner = "observability"
+            region = "us-east"
+            tier = "compute"
+            tech = "Java 25"
+        }
+        queue event-bus "Kafka Telemetry Bus" [async] {
+            owner = "platform"
+            region = "us-east"
+            tier = "messaging"
+        }
+        store ts-db "Timescale Metrics DB" [pii] {
+            owner = "data"
+            region = "us-east"
+            tier = "storage"
+        }
+        store alert-db "Alerts Store" {
+            owner = "observability"
+            region = "us-east"
+            tier = "storage"
+        }
+        store cache-east "Redis Hot Cache" {
+            owner = "platform"
+            region = "us-east"
+            tier = "storage"
+        }
+    }
+
+    zone eu-west "EU-West Replica Region" {
+        service eu-query "EU Query Replica" {
+            owner = "observability"
+            region = "eu-west"
+            tier = "compute"
+            tech = "Java 25"
+        }
+        store eu-ts-db "EU Metrics Replica" {
+            owner = "data"
+            region = "eu-west"
+            tier = "storage"
+        }
+    }
+
+    external pager-ext "PagerDuty / Slack" [external] {
+        owner = "sre"
+        region = "global"
+        tier = "external"
+    }
+
+    web-client -> cdn-edge : routes "HTTPS"
+    cdn-edge -> api-gw : routes "TLS"
+    api-gw -> auth-svc : calls "Verify JWT"
+    api-gw -> ingest-svc : calls "POST /metrics"
+    api-gw -> query-svc : calls "GET /series"
+    ingest-svc -> event-bus : publishes "MetricBatch"
+    event-bus -> alert-svc : consumes "MetricBatch"
+    event-bus -> ts-db : writes "Append Batch"
+    alert-svc -> alert-db : writes "Incident"
+    alert-svc -> pager-ext : publishes "Webhook"
+    query-svc <- ts-db : reads "Range Scan"
+    query-svc -> cache-east : reads "Hot Window"
+    query-svc -> alert-db : reads "Open Alerts"
+    ts-db -- eu-ts-db : replicates "WAL Stream"
+    eu-query <- eu-ts-db : reads "Local Replica"
+}
+
+views "Layout & Viewer Showcase Views" {
+    defaultTheme = cloud
+
+    theme cloud {
+        canvas {
+            background = "#f8fafc"
+            font = "Inter, system-ui, sans-serif"
+        }
+        node {
+            shape = "rounded"
+            fill = "#ffffff"
+            stroke = "#475569"
+            color = "#0f172a"
+        }
+        node kind=zone {
+            fill = "#f1f5f9"
+            stroke = "#64748b"
+            dashed = true
+            icon = "fa-solid fa-globe"
+        }
+        node kind=gateway {
+            shape = "hexagon"
+            fill = "#e0e7ff"
+            stroke = "#4338ca"
+            color = "#1e1b4b"
+            icon = "fa-solid fa-shield-halved"
+        }
+        node kind=service {
+            shape = "rounded"
+            fill = "#e0f2fe"
+            stroke = "#0284c7"
+            color = "#0c4a6e"
+            icon = "fa-solid fa-server"
+        }
+        node kind=store {
+            shape = "cylinder"
+            fill = "#fef3c7"
+            stroke = "#d97706"
+            color = "#78350f"
+            icon = "fa-solid fa-database"
+        }
+        node kind=queue {
+            shape = "pill"
+            fill = "#f3e8ff"
+            stroke = "#9333ea"
+            color = "#581c87"
+            icon = "fa-solid fa-bolt"
+        }
+        node kind=external {
+            shape = "rounded"
+            fill = "#e2e8f0"
+            stroke = "#64748b"
+            dashed = true
+            badge = "EXT"
+            icon = "fa-solid fa-cloud"
+        }
+        node tag=critical {
+            strokeWidth = 2.5
+            badge = "SLA"
+        }
+        edge {
+            stroke = "#475569"
+            color = "#334155"
+        }
+        edge tag=back-flow {
+            layout = "reverse"
+        }
+        edge tag=async {
+            stroke = "#9333ea"
+            color = "#6b21a8"
+            dashed = true
+            animated = true
+        }
+        edge tag=undirected {
+            stroke = "#0891b2"
+            dashed = true
+            arrowHead = "none"
+        }
+    }
+
+    view elk-layered "ELK · Layered Orthogonal" {
+        description = "Hierarchical clustered architecture with orthogonal routing and cross-region replication"
+        algorithm = "layered"
+        edgeRouting = "orthogonal"
+        direction = LR
+        rankSpacing = 80
+        nodeSpacing = 44
+        include *
+    }
+
+    view elk-splines "ELK · Layered Splines" {
+        description = "ELK layered layout with smooth cubic Bezier spline curves"
+        algorithm = "layered"
+        edgeRouting = "splines"
+        direction = TB
+        rankSpacing = 76
+        nodeSpacing = 44
+        include *
+    }
+
+    view elk-stress "ELK · Stress Minimization" {
+        description = "Balanced force-energy distance graph preserving structural symmetry"
+        algorithm = "stress"
+        rankSpacing = 85
+        nodeSpacing = 50
+        include *
+    }
+
+    view elk-radial "ELK · Radial Star" {
+        description = "Concentric radial rings radiating outward from the ingress path"
+        algorithm = "radial"
+        rankSpacing = 85
+        nodeSpacing = 45
+        include *
+    }
+
+    view elk-mrtree "ELK · Multi-Root Tree" {
+        description = "Hierarchical top-down spanning tree layout"
+        algorithm = "mrtree"
+        direction = TB
+        nodeSpacing = 45
+        include *
+    }
+
+    view elk-force "ELK · Spring Force (SVG)" {
+        description = "Organic Eades spring-embedder force layout rendered to static crisp SVG"
+        algorithm = "force"
+        nodeSpacing = 70
+        include *
+    }
+
+    view elk-rectpacking "ELK · Compact Rectpacking" {
+        description = "Dense rectangle packing maximizing screen density for large node inventories"
+        algorithm = "rectpacking"
+        nodeSpacing = 28
+        include *
+    }
+
+    view d3-dimensions "D3 · Multi-Dimensional Force" {
+        description = "Interactive D3 force-directed graph — switch Group By between Owner, Region, Tier, Kind, or Tag!"
+        viewer = force
+        groupBy = "prop:owner"
+        include *
+    }
+
+    view cy-compound "Cytoscape · Compound Physics & Spotlight" {
+        description = "Live-resizing compound region boxes with Concentric/CoSE switcher and neighborhood spotlight"
+        viewer = cytoscape
+        cytoscapeLayout = "cose"
+        include *
+    }
+
+    view webgl-3d "3D Force · Stratified Z-Planes" {
+        description = "WebGL 3D force graph with live Z-Axis layer slicing by Tier, Region, Kind, or Depth"
+        viewer = force3d
+        stratifyBy = "prop:tier"
+        animateEdges = true
+        include *
+    }
+
+    view catalog "Model Catalog" {
+        description = "Complete structured tables and JSON intermediate representation"
+        viewer = model
+    }
+}
