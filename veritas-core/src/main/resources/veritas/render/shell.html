@@ -28,8 +28,15 @@
     overflow: hidden;
   }
   body.with-sidebar { grid-template-columns: 250px 1fr 310px; }
+  body.with-sidebar.sidebar-collapsed { grid-template-columns: 1fr 310px; }
+  body.with-sidebar.inspector-collapsed { grid-template-columns: 250px 1fr; }
+  body.with-sidebar.sidebar-collapsed.inspector-collapsed,
+  body.single-view.inspector-collapsed { grid-template-columns: 1fr; }
   body.single-view { grid-template-columns: 1fr 310px; }
-  body.single-view aside.sidebar { display: none; }
+  body.single-view aside.sidebar,
+  body.single-view #viewsToggleBtn,
+  body.sidebar-collapsed aside.sidebar,
+  body.inspector-collapsed aside.inspector { display: none; }
   header {
     grid-column: 1 / -1;
     background: var(--panel);
@@ -260,6 +267,7 @@
       width: auto;
     }
     aside.sidebar {
+      display: block;
       position: fixed;
       top: 0;
       bottom: 0;
@@ -274,6 +282,7 @@
       transform: translateX(0);
     }
     aside.inspector {
+      display: block;
       position: fixed;
       top: 0;
       bottom: 0;
@@ -326,7 +335,7 @@
 <body class="{{BODY_CLASS}}">
 <header>
   <div class="header-left">
-    <button class="btn mobile-only" id="viewsToggleBtn" type="button">Views ({{VIEW_COUNT}})</button>
+    <button class="btn" id="viewsToggleBtn" type="button" title="Toggle views panel">Views ({{VIEW_COUNT}})</button>
     <div class="brand"><span>Veritas</span> · {{TITLE}}</div>
   </div>
   <div class="toolbar">
@@ -336,14 +345,14 @@
     <button class="btn" id="zoomOutBtn">-</button>
     <button class="btn" id="fitBtn">Fit</button>
     <button class="btn" id="exportSvgBtn">Export SVG</button>
-    <button class="btn mobile-only" id="inspectorToggleBtn" type="button">Details</button>
+    <button class="btn" id="inspectorToggleBtn" type="button" title="Toggle inspector panel">Inspector</button>
   </div>
 </header>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="sidebar">
   <div class="drawer-header">
     <div class="section-title">Views ({{VIEW_COUNT}})</div>
-    <button class="drawer-close-btn mobile-only" id="closeSidebarBtn" type="button" aria-label="Close views">&times;</button>
+    <button class="drawer-close-btn" id="closeSidebarBtn" type="button" aria-label="Collapse views panel">&times;</button>
   </div>
 {{VIEW_BUTTONS}}
 </aside>
@@ -353,7 +362,7 @@
 <aside class="inspector" id="inspector">
   <div class="drawer-header">
     <div class="section-title">Inspector</div>
-    <button class="drawer-close-btn mobile-only" id="closeInspectorBtn" type="button" aria-label="Close inspector">&times;</button>
+    <button class="drawer-close-btn" id="closeInspectorBtn" type="button" aria-label="Collapse inspector panel">&times;</button>
   </div>
   <div id="inspectorBody">
     <p style="color:var(--muted);">Click any element in the diagram to inspect its properties, tags, and relationships.</p>
@@ -391,18 +400,31 @@
     return compactMedia.matches;
   }
 
+  function syncPanelButtons() {
+    if (isCompactViewport()) {
+      viewsToggleBtn.classList.toggle('btn-active', document.body.classList.contains('sidebar-open'));
+      inspectorToggleBtn.classList.toggle('btn-active', document.body.classList.contains('inspector-open'));
+    } else {
+      viewsToggleBtn.classList.toggle('btn-active', !document.body.classList.contains('sidebar-collapsed'));
+      inspectorToggleBtn.classList.toggle('btn-active', !document.body.classList.contains('inspector-collapsed'));
+    }
+  }
+
   function closeDrawers() {
     document.body.classList.remove('sidebar-open', 'inspector-open');
+    syncPanelButtons();
   }
 
   function openSidebar() {
     document.body.classList.remove('inspector-open');
     document.body.classList.add('sidebar-open');
+    syncPanelButtons();
   }
 
   function openInspector() {
     document.body.classList.remove('sidebar-open');
     document.body.classList.add('inspector-open');
+    syncPanelButtons();
   }
 
   function esc(s) {
@@ -502,7 +524,13 @@
       <div class="kv"><div class="kv-label">Properties</div><div>${propsHtml}</div></div>
       <div class="kv"><div class="kv-label">Visible Relationships (${rels.length})</div>${relsHtml}</div>
     `;
-    if (isCompactViewport()) openInspector();
+    if (isCompactViewport()) {
+      openInspector();
+    } else if (document.body.classList.contains('inspector-collapsed')) {
+      document.body.classList.remove('inspector-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
   }
 
   function applySearch() {
@@ -576,16 +604,44 @@
     });
   });
   viewsToggleBtn.addEventListener('click', () => {
-    if (document.body.classList.contains('sidebar-open')) closeDrawers();
-    else openSidebar();
+    if (isCompactViewport()) {
+      if (document.body.classList.contains('sidebar-open')) closeDrawers();
+      else openSidebar();
+    } else {
+      document.body.classList.toggle('sidebar-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
   });
   inspectorToggleBtn.addEventListener('click', () => {
-    if (document.body.classList.contains('inspector-open')) closeDrawers();
-    else openInspector();
+    if (isCompactViewport()) {
+      if (document.body.classList.contains('inspector-open')) closeDrawers();
+      else openInspector();
+    } else {
+      document.body.classList.toggle('inspector-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
   });
   drawerBackdrop.addEventListener('click', closeDrawers);
-  closeSidebarBtn.addEventListener('click', closeDrawers);
-  closeInspectorBtn.addEventListener('click', closeDrawers);
+  closeSidebarBtn.addEventListener('click', () => {
+    if (isCompactViewport()) {
+      closeDrawers();
+    } else {
+      document.body.classList.add('sidebar-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
+  });
+  closeInspectorBtn.addEventListener('click', () => {
+    if (isCompactViewport()) {
+      closeDrawers();
+    } else {
+      document.body.classList.add('inspector-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
+  });
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeDrawers();
   });
@@ -672,6 +728,7 @@
   let resizeTimer = null;
   function handleViewportResize() {
     if (!isCompactViewport()) closeDrawers();
+    syncPanelButtons();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (!isDocumentMode()) fitToStage();
@@ -692,6 +749,7 @@
   });
   searchBox.addEventListener('input', applySearch);
 
+  syncPanelButtons();
   if (currentKey) switchView(currentKey);
 })();
 </script>

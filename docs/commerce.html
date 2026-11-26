@@ -47,11 +47,12 @@
 </style>
   <style>
 .model-doc {
-  padding: 24px 28px 48px;
-  max-width: 1280px;
+  width: 100%;
+  max-width: none;
+  padding: 16px 18px 36px;
   margin: 0 auto;
   color: #0f172a;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .model-header {
   background: #ffffff;
@@ -82,17 +83,18 @@
 .model-name-cell {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  min-width: 0;
 }
 .model-icon-badge {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
   border: 1px solid #cbd5e1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: 10px;
   flex-shrink: 0;
 }
 .model-endpoint {
@@ -153,88 +155,38 @@
   text-align: left;
 }
 .model-table th {
-  padding: 9px 12px;
-  font-size: 11px;
+  padding: 7px 8px;
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #64748b;
   background: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
 }
 .model-table td {
-  padding: 8px 12px;
+  padding: 6px 8px;
+  font-size: 12px;
   border-bottom: 1px solid #f1f5f9;
   vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .model-table tr.clickable-row { cursor: pointer; }
 .model-table tr.clickable-row:hover { background: #f0f9ff; }
 .model-table tr.selected-node { background: #e0f2fe; }
-.model-card-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-}
-.model-card {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
   overflow-wrap: anywhere;
 }
-.model-card.clickable-card { cursor: pointer; }
-.model-card.clickable-card:hover {
-  background: #f0f9ff;
-  border-color: #7dd3fc;
-}
-.model-card.selected-node {
-  background: #e0f2fe;
-  border-color: #0284c7;
-}
-.model-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-}
-.model-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  color: #64748b;
-}
-.model-card-desc {
-  color: #334155;
-  font-size: 12px;
-  line-height: 1.4;
-}
-.model-card-props {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 12px;
-  color: #334155;
-}
-.model-edge-flow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .kind-pill {
   display: inline-block;
   background: #e0f2fe;
   color: #0369a1;
   border-radius: 5px;
-  padding: 1px 7px;
-  font-size: 11px;
+  padding: 1px 6px;
+  font-size: 10.5px;
   font-weight: 600;
 }
 .tag-pill {
@@ -243,8 +195,8 @@
   color: #334155;
   border: 1px solid #cbd5e1;
   border-radius: 999px;
-  padding: 1px 7px;
-  font-size: 11px;
+  padding: 1px 6px;
+  font-size: 10.5px;
   margin: 1px 3px 1px 0;
 }
 .model-json-wrap {
@@ -299,8 +251,15 @@
     overflow: hidden;
   }
   body.with-sidebar { grid-template-columns: 250px 1fr 310px; }
+  body.with-sidebar.sidebar-collapsed { grid-template-columns: 1fr 310px; }
+  body.with-sidebar.inspector-collapsed { grid-template-columns: 250px 1fr; }
+  body.with-sidebar.sidebar-collapsed.inspector-collapsed,
+  body.single-view.inspector-collapsed { grid-template-columns: 1fr; }
   body.single-view { grid-template-columns: 1fr 310px; }
-  body.single-view aside.sidebar { display: none; }
+  body.single-view aside.sidebar,
+  body.single-view #viewsToggleBtn,
+  body.sidebar-collapsed aside.sidebar,
+  body.inspector-collapsed aside.inspector { display: none; }
   header {
     grid-column: 1 / -1;
     background: var(--panel);
@@ -531,6 +490,7 @@
       width: auto;
     }
     aside.sidebar {
+      display: block;
       position: fixed;
       top: 0;
       bottom: 0;
@@ -545,6 +505,7 @@
       transform: translateX(0);
     }
     aside.inspector {
+      display: block;
       position: fixed;
       top: 0;
       bottom: 0;
@@ -597,7 +558,7 @@
 <body class="with-sidebar">
 <header>
   <div class="header-left">
-    <button class="btn mobile-only" id="viewsToggleBtn" type="button">Views (4)</button>
+    <button class="btn" id="viewsToggleBtn" type="button" title="Toggle views panel">Views (4)</button>
     <div class="brand"><span>Veritas</span> · Acme Commerce Platform</div>
   </div>
   <div class="toolbar">
@@ -607,14 +568,14 @@
     <button class="btn" id="zoomOutBtn">-</button>
     <button class="btn" id="fitBtn">Fit</button>
     <button class="btn" id="exportSvgBtn">Export SVG</button>
-    <button class="btn mobile-only" id="inspectorToggleBtn" type="button">Details</button>
+    <button class="btn" id="inspectorToggleBtn" type="button" title="Toggle inspector panel">Inspector</button>
   </div>
 </header>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="sidebar">
   <div class="drawer-header">
     <div class="section-title">Views (4)</div>
-    <button class="drawer-close-btn mobile-only" id="closeSidebarBtn" type="button" aria-label="Close views">&times;</button>
+    <button class="drawer-close-btn" id="closeSidebarBtn" type="button" aria-label="Collapse views panel">&times;</button>
   </div>
     <button class="view-btn active" data-view-key="landscape"><span class="view-title">Commerce Platform Landscape</span><span class="view-meta">5 nodes · 4 edges</span></button>
     <button class="view-btn" data-view-key="commerce-detail"><span class="view-title">Commerce Domain Services</span><span class="view-meta">7 nodes · 7 edges</span></button>
@@ -628,7 +589,7 @@
 <aside class="inspector" id="inspector">
   <div class="drawer-header">
     <div class="section-title">Inspector</div>
-    <button class="drawer-close-btn mobile-only" id="closeInspectorBtn" type="button" aria-label="Close inspector">&times;</button>
+    <button class="drawer-close-btn" id="closeInspectorBtn" type="button" aria-label="Collapse inspector panel">&times;</button>
   </div>
   <div id="inspectorBody">
     <p style="color:var(--muted);">Click any element in the diagram to inspect its properties, tags, and relationships.</p>
@@ -1013,7 +974,7 @@
     : '<span style="color:#94a3b8">—</span>';
 
   const nodeRows = nodes.map(n => {
-    const indent = (n.depth || 0) * 18;
+    const indent = Math.min(n.depth || 0, 4) * 12;
     const prefix = (n.depth || 0) > 0 ? '<span style="color:#94a3b8;margin-right:2px;">&#8627;</span>' : '';
     return `<tr class="clickable-row" data-element-id="${esc(n.id)}">
       <td class="mono">${esc(n.id)}</td>
@@ -1041,42 +1002,6 @@
     </tr>`;
   }).join('') || '<tr><td colspan="8" style="color:#64748b;">No relationships in this view.</td></tr>';
 
-  const nodeCards = nodes.map(n => {
-    const depth = n.depth || 0;
-    const prefix = depth > 0 ? '<span style="color:#94a3b8;">&#8627;</span>' : '';
-    const indent = Math.min(depth, 4) * 12;
-    const parentMeta = n.parentNodeId ? `<span>parent: <span class="mono">${esc(n.parentNodeId)}</span></span>` : '';
-    const tagsBlock = (n.tags && n.tags.length) ? `<div>${fmtTags(n.tags)}</div>` : '';
-    const propEntries = Object.entries(n.props || {});
-    const propsBlock = propEntries.length
-      ? `<div class="model-card-props">${propEntries.map(([k, v]) => `<span><span class="mono">${esc(k)}</span>=${esc(String(v))}</span>`).join('')}</div>`
-      : '';
-    return `<div class="model-card clickable-card" data-element-id="${esc(n.id)}" style="margin-left:${indent}px;">
-      <div class="model-card-head">${prefix}${renderNodeIconBadge(n.style)}<strong>${esc(n.name)}</strong><span class="kind-pill">${esc(n.kind)}</span></div>
-      <div class="model-card-meta"><span class="mono">${esc(n.id)}</span>${parentMeta}</div>
-      ${n.description ? `<div class="model-card-desc">${esc(n.description)}</div>` : ''}
-      ${tagsBlock}
-      ${propsBlock}
-    </div>`;
-  }).join('') || '<div style="padding:12px;color:#64748b;">No elements in this view.</div>';
-
-  const edgeCards = edges.map(e => {
-    const dir = e.directed ? '&rarr;' : '&mdash;';
-    const impliedBadge = e.implied ? '<span class="tag-pill">implied</span>' : '<span style="color:#94a3b8">direct</span>';
-    const tagsBlock = (e.tags && e.tags.length) ? `<div>${fmtTags(e.tags)}</div>` : '';
-    const propEntries = Object.entries(e.props || {});
-    const propsBlock = propEntries.length
-      ? `<div class="model-card-props">${propEntries.map(([k, v]) => `<span><span class="mono">${esc(k)}</span>=${esc(String(v))}</span>`).join('')}</div>`
-      : '';
-    return `<div class="model-card model-edge-card">
-      <div class="model-edge-flow">${renderEndpoint(e.sourceId)}<span class="kind-pill">${esc(e.kind)}</span><span>${dir}</span>${renderEndpoint(e.targetId)}</div>
-      ${e.label ? `<div class="model-card-desc">${esc(e.label)}</div>` : ''}
-      <div class="model-card-meta"><span class="mono">${esc(e.id)}</span>${impliedBadge}</div>
-      ${tagsBlock}
-      ${propsBlock}
-    </div>`;
-  }).join('') || '<div style="padding:12px;color:#64748b;">No relationships in this view.</div>';
-
   const rawJson = JSON.stringify(viewData, null, 2);
 
   containerEl.innerHTML = `
@@ -1088,21 +1013,10 @@
       </div>
       <div class="model-tabs">
         <div class="tab-group">
-          <button class="tab-btn" data-tab="cards">Cards</button>
-          <button class="tab-btn" data-tab="tables">Tables</button>
+          <button class="tab-btn active" data-tab="tables">Structured Tables</button>
           <button class="tab-btn" data-tab="json">Raw JSON</button>
         </div>
         <button class="tab-btn" id="copyModelJsonBtn" style="display:none;">Copy JSON</button>
-      </div>
-      <div id="modelCardsPane">
-        <div class="model-section">
-          <h2>Elements (${nodes.length})</h2>
-          <div class="model-card-list">${nodeCards}</div>
-        </div>
-        <div class="model-section">
-          <h2>Relationships (${edges.length})</h2>
-          <div class="model-card-list">${edgeCards}</div>
-        </div>
       </div>
       <div id="modelTablesPane">
         <div class="model-section">
@@ -1130,20 +1044,17 @@
     </div>
   `;
 
-  const cardsPane = containerEl.querySelector('#modelCardsPane');
   const tablesPane = containerEl.querySelector('#modelTablesPane');
   const jsonPane = containerEl.querySelector('#modelJsonPane');
   const copyBtn = containerEl.querySelector('#copyModelJsonBtn');
-  const setActiveTab = (tab) => {
-    containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    cardsPane.style.display = tab === 'cards' ? 'block' : 'none';
-    tablesPane.style.display = tab === 'tables' ? 'block' : 'none';
-    jsonPane.style.display = tab === 'json' ? 'block' : 'none';
-    copyBtn.style.display = tab === 'json' ? 'inline-block' : 'none';
-  };
-  setActiveTab(window.matchMedia('(max-width: 768px)').matches ? 'cards' : 'tables');
   containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      const isJson = btn.dataset.tab === 'json';
+      containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      tablesPane.style.display = isJson ? 'none' : 'block';
+      jsonPane.style.display = isJson ? 'block' : 'none';
+      copyBtn.style.display = isJson ? 'inline-block' : 'none';
+    });
   });
   copyBtn.addEventListener('click', async () => {
     try {
@@ -1185,18 +1096,31 @@
     return compactMedia.matches;
   }
 
+  function syncPanelButtons() {
+    if (isCompactViewport()) {
+      viewsToggleBtn.classList.toggle('btn-active', document.body.classList.contains('sidebar-open'));
+      inspectorToggleBtn.classList.toggle('btn-active', document.body.classList.contains('inspector-open'));
+    } else {
+      viewsToggleBtn.classList.toggle('btn-active', !document.body.classList.contains('sidebar-collapsed'));
+      inspectorToggleBtn.classList.toggle('btn-active', !document.body.classList.contains('inspector-collapsed'));
+    }
+  }
+
   function closeDrawers() {
     document.body.classList.remove('sidebar-open', 'inspector-open');
+    syncPanelButtons();
   }
 
   function openSidebar() {
     document.body.classList.remove('inspector-open');
     document.body.classList.add('sidebar-open');
+    syncPanelButtons();
   }
 
   function openInspector() {
     document.body.classList.remove('sidebar-open');
     document.body.classList.add('inspector-open');
+    syncPanelButtons();
   }
 
   function esc(s) {
@@ -1296,7 +1220,13 @@
       <div class="kv"><div class="kv-label">Properties</div><div>${propsHtml}</div></div>
       <div class="kv"><div class="kv-label">Visible Relationships (${rels.length})</div>${relsHtml}</div>
     `;
-    if (isCompactViewport()) openInspector();
+    if (isCompactViewport()) {
+      openInspector();
+    } else if (document.body.classList.contains('inspector-collapsed')) {
+      document.body.classList.remove('inspector-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
   }
 
   function applySearch() {
@@ -1370,16 +1300,44 @@
     });
   });
   viewsToggleBtn.addEventListener('click', () => {
-    if (document.body.classList.contains('sidebar-open')) closeDrawers();
-    else openSidebar();
+    if (isCompactViewport()) {
+      if (document.body.classList.contains('sidebar-open')) closeDrawers();
+      else openSidebar();
+    } else {
+      document.body.classList.toggle('sidebar-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
   });
   inspectorToggleBtn.addEventListener('click', () => {
-    if (document.body.classList.contains('inspector-open')) closeDrawers();
-    else openInspector();
+    if (isCompactViewport()) {
+      if (document.body.classList.contains('inspector-open')) closeDrawers();
+      else openInspector();
+    } else {
+      document.body.classList.toggle('inspector-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
   });
   drawerBackdrop.addEventListener('click', closeDrawers);
-  closeSidebarBtn.addEventListener('click', closeDrawers);
-  closeInspectorBtn.addEventListener('click', closeDrawers);
+  closeSidebarBtn.addEventListener('click', () => {
+    if (isCompactViewport()) {
+      closeDrawers();
+    } else {
+      document.body.classList.add('sidebar-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
+  });
+  closeInspectorBtn.addEventListener('click', () => {
+    if (isCompactViewport()) {
+      closeDrawers();
+    } else {
+      document.body.classList.add('inspector-collapsed');
+      syncPanelButtons();
+      if (!isDocumentMode()) fitToStage();
+    }
+  });
   window.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeDrawers();
   });
@@ -1466,6 +1424,7 @@
   let resizeTimer = null;
   function handleViewportResize() {
     if (!isCompactViewport()) closeDrawers();
+    syncPanelButtons();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (!isDocumentMode()) fitToStage();
@@ -1486,6 +1445,7 @@
   });
   searchBox.addEventListener('input', applySearch);
 
+  syncPanelButtons();
   if (currentKey) switchView(currentKey);
 })();
 </script>

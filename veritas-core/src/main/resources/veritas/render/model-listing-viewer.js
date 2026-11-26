@@ -60,7 +60,7 @@
     : '<span style="color:#94a3b8">—</span>';
 
   const nodeRows = nodes.map(n => {
-    const indent = (n.depth || 0) * 18;
+    const indent = Math.min(n.depth || 0, 4) * 12;
     const prefix = (n.depth || 0) > 0 ? '<span style="color:#94a3b8;margin-right:2px;">&#8627;</span>' : '';
     return `<tr class="clickable-row" data-element-id="${esc(n.id)}">
       <td class="mono">${esc(n.id)}</td>
@@ -88,42 +88,6 @@
     </tr>`;
   }).join('') || '<tr><td colspan="8" style="color:#64748b;">No relationships in this view.</td></tr>';
 
-  const nodeCards = nodes.map(n => {
-    const depth = n.depth || 0;
-    const prefix = depth > 0 ? '<span style="color:#94a3b8;">&#8627;</span>' : '';
-    const indent = Math.min(depth, 4) * 12;
-    const parentMeta = n.parentNodeId ? `<span>parent: <span class="mono">${esc(n.parentNodeId)}</span></span>` : '';
-    const tagsBlock = (n.tags && n.tags.length) ? `<div>${fmtTags(n.tags)}</div>` : '';
-    const propEntries = Object.entries(n.props || {});
-    const propsBlock = propEntries.length
-      ? `<div class="model-card-props">${propEntries.map(([k, v]) => `<span><span class="mono">${esc(k)}</span>=${esc(String(v))}</span>`).join('')}</div>`
-      : '';
-    return `<div class="model-card clickable-card" data-element-id="${esc(n.id)}" style="margin-left:${indent}px;">
-      <div class="model-card-head">${prefix}${renderNodeIconBadge(n.style)}<strong>${esc(n.name)}</strong><span class="kind-pill">${esc(n.kind)}</span></div>
-      <div class="model-card-meta"><span class="mono">${esc(n.id)}</span>${parentMeta}</div>
-      ${n.description ? `<div class="model-card-desc">${esc(n.description)}</div>` : ''}
-      ${tagsBlock}
-      ${propsBlock}
-    </div>`;
-  }).join('') || '<div style="padding:12px;color:#64748b;">No elements in this view.</div>';
-
-  const edgeCards = edges.map(e => {
-    const dir = e.directed ? '&rarr;' : '&mdash;';
-    const impliedBadge = e.implied ? '<span class="tag-pill">implied</span>' : '<span style="color:#94a3b8">direct</span>';
-    const tagsBlock = (e.tags && e.tags.length) ? `<div>${fmtTags(e.tags)}</div>` : '';
-    const propEntries = Object.entries(e.props || {});
-    const propsBlock = propEntries.length
-      ? `<div class="model-card-props">${propEntries.map(([k, v]) => `<span><span class="mono">${esc(k)}</span>=${esc(String(v))}</span>`).join('')}</div>`
-      : '';
-    return `<div class="model-card model-edge-card">
-      <div class="model-edge-flow">${renderEndpoint(e.sourceId)}<span class="kind-pill">${esc(e.kind)}</span><span>${dir}</span>${renderEndpoint(e.targetId)}</div>
-      ${e.label ? `<div class="model-card-desc">${esc(e.label)}</div>` : ''}
-      <div class="model-card-meta"><span class="mono">${esc(e.id)}</span>${impliedBadge}</div>
-      ${tagsBlock}
-      ${propsBlock}
-    </div>`;
-  }).join('') || '<div style="padding:12px;color:#64748b;">No relationships in this view.</div>';
-
   const rawJson = JSON.stringify(viewData, null, 2);
 
   containerEl.innerHTML = `
@@ -135,21 +99,10 @@
       </div>
       <div class="model-tabs">
         <div class="tab-group">
-          <button class="tab-btn" data-tab="cards">Cards</button>
-          <button class="tab-btn" data-tab="tables">Tables</button>
+          <button class="tab-btn active" data-tab="tables">Structured Tables</button>
           <button class="tab-btn" data-tab="json">Raw JSON</button>
         </div>
         <button class="tab-btn" id="copyModelJsonBtn" style="display:none;">Copy JSON</button>
-      </div>
-      <div id="modelCardsPane">
-        <div class="model-section">
-          <h2>Elements (${nodes.length})</h2>
-          <div class="model-card-list">${nodeCards}</div>
-        </div>
-        <div class="model-section">
-          <h2>Relationships (${edges.length})</h2>
-          <div class="model-card-list">${edgeCards}</div>
-        </div>
       </div>
       <div id="modelTablesPane">
         <div class="model-section">
@@ -177,20 +130,17 @@
     </div>
   `;
 
-  const cardsPane = containerEl.querySelector('#modelCardsPane');
   const tablesPane = containerEl.querySelector('#modelTablesPane');
   const jsonPane = containerEl.querySelector('#modelJsonPane');
   const copyBtn = containerEl.querySelector('#copyModelJsonBtn');
-  const setActiveTab = (tab) => {
-    containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-    cardsPane.style.display = tab === 'cards' ? 'block' : 'none';
-    tablesPane.style.display = tab === 'tables' ? 'block' : 'none';
-    jsonPane.style.display = tab === 'json' ? 'block' : 'none';
-    copyBtn.style.display = tab === 'json' ? 'inline-block' : 'none';
-  };
-  setActiveTab(window.matchMedia('(max-width: 768px)').matches ? 'cards' : 'tables');
   containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
-    btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      const isJson = btn.dataset.tab === 'json';
+      containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      tablesPane.style.display = isJson ? 'none' : 'block';
+      jsonPane.style.display = isJson ? 'block' : 'none';
+      copyBtn.style.display = isJson ? 'inline-block' : 'none';
+    });
   });
   copyBtn.addEventListener('click', async () => {
     try {
