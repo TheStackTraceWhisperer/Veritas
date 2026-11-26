@@ -15,24 +15,15 @@ import java.util.Set;
 /**
  * Container holding the projected {@link ResolvedView}s, named {@link Theme}s, and source {@link Model}.
  */
-public final class ViewSet {
-
-    private final Model model;
-    private final Map<String, Theme> themes;
-    private final Map<String, ResolvedView> views;
-
-    public ViewSet(Model model, Map<String, Theme> themes, Map<String, ResolvedView> views) {
-        this.model = Objects.requireNonNull(model, "model must not be null");
-        this.themes = Collections.unmodifiableMap(new LinkedHashMap<>(themes == null ? Map.of() : themes));
-        this.views = Collections.unmodifiableMap(new LinkedHashMap<>(views == null ? Map.of() : views));
-    }
-
-    public Model model() {
-        return model;
-    }
-
-    public Map<String, Theme> themes() {
-        return themes;
+public record ViewSet(
+        Model model,
+        Map<String, Theme> themes,
+        Map<String, ResolvedView> views
+) {
+    public ViewSet {
+        Objects.requireNonNull(model, "model must not be null");
+        themes = Collections.unmodifiableMap(new LinkedHashMap<>(themes == null ? Map.of() : themes));
+        views = Collections.unmodifiableMap(new LinkedHashMap<>(views == null ? Map.of() : views));
     }
 
     public ResolvedView get(String key) {

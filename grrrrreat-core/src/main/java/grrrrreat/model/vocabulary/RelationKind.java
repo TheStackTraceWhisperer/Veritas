@@ -1,5 +1,8 @@
 package grrrrreat.model.vocabulary;
 
+import lombok.Singular;
+import lombok.With;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -10,105 +13,57 @@ import java.util.Set;
 /**
  * Defines a user-declared kind of relationship within a {@link Vocabulary}.
  */
-public final class RelationKind {
-
-    private final String name;
-    private final boolean directed;
-    private final Set<String> defaultTags;
-    private final Map<String, Object> defaultProperties;
-
-    private RelationKind(Builder builder) {
-        this.name = Objects.requireNonNull(builder.name, "name must not be null").trim();
-        if (this.name.isEmpty()) {
+@lombok.Builder(toBuilder = true, builderClassName = "Builder")
+@With
+public record RelationKind(
+        String name,
+        boolean directed,
+        @Singular Set<String> defaultTags,
+        @Singular("defaultProperty") Map<String, Object> defaultProperties
+) {
+    public RelationKind {
+        name = Objects.requireNonNull(name, "name must not be null").trim();
+        if (name.isEmpty()) {
             throw new IllegalArgumentException("RelationKind name must not be blank");
         }
-        this.directed = builder.directed;
-        this.defaultTags = Collections.unmodifiableSet(new LinkedHashSet<>(builder.defaultTags));
-        this.defaultProperties = Collections.unmodifiableMap(new LinkedHashMap<>(builder.defaultProperties));
+        defaultTags = normalizeTags(defaultTags);
+        defaultProperties = Collections.unmodifiableMap(
+                new LinkedHashMap<>(defaultProperties == null ? Map.of() : defaultProperties));
     }
 
     public static Builder builder(String name) {
-        return new Builder(name);
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public boolean directed() {
-        return directed;
-    }
-
-    public Set<String> defaultTags() {
-        return defaultTags;
-    }
-
-    public Map<String, Object> defaultProperties() {
-        return defaultProperties;
+        return new Builder().name(name);
     }
 
     public RelationKind merge(RelationKind other) {
         Objects.requireNonNull(other, "other must not be null");
-        if (!this.name.equals(other.name)) {
-            throw new IllegalArgumentException("Cannot merge RelationKinds with different names: " + name + " vs " + other.name);
+        if (!name.equals(other.name)) {
+            throw new IllegalArgumentException(
+                    "Cannot merge RelationKinds with different names: " + name + " vs " + other.name);
         }
-        Builder builder = builder(this.name).directed(other.directed);
-        builder.defaultTags.addAll(this.defaultTags);
-        builder.defaultTags.addAll(other.defaultTags);
-        builder.defaultProperties.putAll(this.defaultProperties);
-        builder.defaultProperties.putAll(other.defaultProperties);
-        return builder.build();
+        return builder(name)
+                .directed(other.directed)
+                .defaultTags(defaultTags)
+                .defaultTags(other.defaultTags)
+                .defaultProperties(defaultProperties)
+                .defaultProperties(other.defaultProperties)
+                .build();
     }
 
-    public static final class Builder {
-        private final String name;
+    private static Set<String> normalizeTags(Set<String> tags) {
+        if (tags == null || tags.isEmpty()) {
+            return Set.of();
+        }
+        Set<String> normalized = new LinkedHashSet<>();
+        for (String tag : tags) {
+            if (tag != null && !tag.isBlank()) {
+                normalized.add(tag.trim());
+            }
+        }
+        return Collections.unmodifiableSet(normalized);
+    }
+
+    public static class Builder {
         private boolean directed = true;
-        private final Set<String> defaultTags = new LinkedHashSet<>();
-        private final Map<String, Object> defaultProperties = new LinkedHashMap<>();
-
-        private Builder(String name) {
-            this.name = name;
-        }
-
-        public Builder directed(boolean directed) {
-            this.directed = directed;
-            return this;
-        }
-
-        public Builder defaultTags(String... tags) {
-            for (String tag : tags) {
-                if (tag != null && !tag.isBlank()) {
-                    defaultTags.add(tag.trim());
-                }
-            }
-            return this;
-        }
-
-        public Builder defaultTags(Iterable<String> tags) {
-            for (String tag : tags) {
-                if (tag != null && !tag.isBlank()) {
-                    defaultTags.add(tag.trim());
-                }
-            }
-            return this;
-        }
-
-        public Builder defaultProperty(String key, Object value) {
-            if (key != null && !key.isBlank()) {
-                defaultProperties.put(key, value);
-            }
-            return this;
-        }
-
-        public Builder defaultProperties(Map<String, ?> properties) {
-            if (properties != null) {
-                defaultProperties.putAll(properties);
-            }
-            return this;
-        }
-
-        public RelationKind build() {
-            return new RelationKind(this);
-        }
     }
 }

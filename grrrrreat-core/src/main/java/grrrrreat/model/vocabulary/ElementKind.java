@@ -1,8 +1,9 @@
 package grrrrreat.model.vocabulary;
 
 import grrrrreat.model.Element;
+import lombok.Singular;
+import lombok.With;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -16,50 +17,29 @@ import java.util.function.Function;
  * Defines a user-declared kind of element within a {@link Vocabulary}, including nesting rules,
  * default tags/properties, and custom validation callbacks.
  */
-public final class ElementKind {
-
-    private final String name;
-    private final Set<String> allowedChildren;
-    private final Set<String> defaultTags;
-    private final Map<String, Object> defaultProperties;
-    private final List<Function<Element, List<String>>> validators;
-
-    private ElementKind(Builder builder) {
-        this.name = Objects.requireNonNull(builder.name, "name must not be null").trim();
-        if (this.name.isEmpty()) {
+@lombok.Builder(toBuilder = true, builderClassName = "Builder")
+@With
+public record ElementKind(
+        String name,
+        @Singular("allowedChild") Set<String> allowedChildren,
+        @Singular Set<String> defaultTags,
+        @Singular("defaultProperty") Map<String, Object> defaultProperties,
+        @Singular List<Function<Element, List<String>>> validators
+) {
+    public ElementKind {
+        name = Objects.requireNonNull(name, "name must not be null").trim();
+        if (name.isEmpty()) {
             throw new IllegalArgumentException("ElementKind name must not be blank");
         }
-        this.allowedChildren = Collections.unmodifiableSet(new LinkedHashSet<>(builder.allowedChildren));
-        this.defaultTags = Collections.unmodifiableSet(new LinkedHashSet<>(builder.defaultTags));
-        this.defaultProperties = Collections.unmodifiableMap(new LinkedHashMap<>(builder.defaultProperties));
-        this.validators = List.copyOf(builder.validators);
+        allowedChildren = normalizeNames(allowedChildren);
+        defaultTags = normalizeNames(defaultTags);
+        defaultProperties = Collections.unmodifiableMap(
+                new LinkedHashMap<>(defaultProperties == null ? Map.of() : defaultProperties));
+        validators = List.copyOf(validators == null ? List.of() : validators);
     }
 
     public static Builder builder(String name) {
-        return new Builder(name);
-    }
-
-    public String name() {
-        return name;
-    }
-
-    /**
-     * Returns the permitted child element kind names, or an empty set if any child kind is allowed.
-     */
-    public Set<String> allowedChildren() {
-        return allowedChildren;
-    }
-
-    public Set<String> defaultTags() {
-        return defaultTags;
-    }
-
-    public Map<String, Object> defaultProperties() {
-        return defaultProperties;
-    }
-
-    public List<Function<Element, List<String>>> validators() {
-        return validators;
+        return new Builder().name(name);
     }
 
     public boolean isChildAllowed(String childKind) {
@@ -71,91 +51,32 @@ public final class ElementKind {
      */
     public ElementKind merge(ElementKind other) {
         Objects.requireNonNull(other, "other must not be null");
-        if (!this.name.equals(other.name)) {
-            throw new IllegalArgumentException("Cannot merge ElementKinds with different names: " + name + " vs " + other.name);
+        if (!name.equals(other.name)) {
+            throw new IllegalArgumentException(
+                    "Cannot merge ElementKinds with different names: " + name + " vs " + other.name);
         }
-        Builder builder = builder(this.name);
-        builder.allowedChildren.addAll(this.allowedChildren);
-        builder.allowedChildren.addAll(other.allowedChildren);
-        builder.defaultTags.addAll(this.defaultTags);
-        builder.defaultTags.addAll(other.defaultTags);
-        builder.defaultProperties.putAll(this.defaultProperties);
-        builder.defaultProperties.putAll(other.defaultProperties);
-        builder.validators.addAll(this.validators);
-        builder.validators.addAll(other.validators);
-        return builder.build();
+        return builder(name)
+                .allowedChildren(allowedChildren)
+                .allowedChildren(other.allowedChildren)
+                .defaultTags(defaultTags)
+                .defaultTags(other.defaultTags)
+                .defaultProperties(defaultProperties)
+                .defaultProperties(other.defaultProperties)
+                .validators(validators)
+                .validators(other.validators)
+                .build();
     }
 
-    public static final class Builder {
-        private final String name;
-        private final Set<String> allowedChildren = new LinkedHashSet<>();
-        private final Set<String> defaultTags = new LinkedHashSet<>();
-        private final Map<String, Object> defaultProperties = new LinkedHashMap<>();
-        private final List<Function<Element, List<String>>> validators = new ArrayList<>();
-
-        private Builder(String name) {
-            this.name = name;
+    private static Set<String> normalizeNames(Set<String> items) {
+        if (items == null || items.isEmpty()) {
+            return Set.of();
         }
-
-        public Builder allowChildren(String... kinds) {
-            for (String kind : kinds) {
-                if (kind != null && !kind.isBlank()) {
-                    allowedChildren.add(kind.trim());
-                }
+        Set<String> normalized = new LinkedHashSet<>();
+        for (String item : items) {
+            if (item != null && !item.isBlank()) {
+                normalized.add(item.trim());
             }
-            return this;
         }
-
-        public Builder allowChildren(Iterable<String> kinds) {
-            for (String kind : kinds) {
-                if (kind != null && !kind.isBlank()) {
-                    allowedChildren.add(kind.trim());
-                }
-            }
-            return this;
-        }
-
-        public Builder defaultTags(String... tags) {
-            for (String tag : tags) {
-                if (tag != null && !tag.isBlank()) {
-                    defaultTags.add(tag.trim());
-                }
-            }
-            return this;
-        }
-
-        public Builder defaultTags(Iterable<String> tags) {
-            for (String tag : tags) {
-                if (tag != null && !tag.isBlank()) {
-                    defaultTags.add(tag.trim());
-                }
-            }
-            return this;
-        }
-
-        public Builder defaultProperty(String key, Object value) {
-            if (key != null && !key.isBlank()) {
-                defaultProperties.put(key, value);
-            }
-            return this;
-        }
-
-        public Builder defaultProperties(Map<String, ?> properties) {
-            if (properties != null) {
-                defaultProperties.putAll(properties);
-            }
-            return this;
-        }
-
-        public Builder validator(Function<Element, List<String>> validator) {
-            if (validator != null) {
-                validators.add(validator);
-            }
-            return this;
-        }
-
-        public ElementKind build() {
-            return new ElementKind(this);
-        }
+        return Collections.unmodifiableSet(normalized);
     }
 }

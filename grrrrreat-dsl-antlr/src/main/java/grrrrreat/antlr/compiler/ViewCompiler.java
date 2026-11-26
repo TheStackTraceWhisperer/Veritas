@@ -104,10 +104,10 @@ final class ViewCompiler {
         } else if (viewStatement.edgesFilterStatement() != null) {
             compileEdgesFilter(context, sourceName, viewStatement.edgesFilterStatement(), state.viewBuilder);
         } else if (viewStatement.nodeStyleStatement() != null) {
-            state.viewBuilder.addNodeStyleRule(
+            state.viewBuilder.nodeStyleRule(
                     ThemeCompiler.buildNodeStyleRule(context, sourceName, viewStatement.nodeStyleStatement()));
         } else if (viewStatement.edgeStyleStatement() != null) {
-            state.viewBuilder.addEdgeStyleRule(
+            state.viewBuilder.edgeStyleRule(
                     ThemeCompiler.buildEdgeStyleRule(context, sourceName, viewStatement.edgeStyleStatement()));
         } else if (viewStatement.propertyStatement() != null
                 && viewStatement.propertyStatement().propertyAssignment() != null) {
@@ -132,15 +132,15 @@ final class ViewCompiler {
             ViewState state
     ) {
         if (includeStatement.ASTERISK() != null) {
-            state.viewBuilder.addSelectionStep(new SelectionStep.IncludeAll());
+            state.viewBuilder.selectionStep(new SelectionStep.IncludeAll());
         } else if (!includeStatement.selectorExpression().isEmpty()) {
-            state.viewBuilder.addSelectionStep(new SelectionStep.IncludePredicate(
+            state.viewBuilder.selectionStep(new SelectionStep.IncludePredicate(
                     SelectorCompiler.compileElementPredicate(
                             context, sourceName, includeStatement.selectorExpression())));
         } else {
             Set<String> ids = collectReferencedIds(
                     context, sourceName, includeStatement.softIdentifier(), state.elementReferences);
-            state.viewBuilder.addSelectionStep(new SelectionStep.IncludePredicate(element -> ids.contains(element.id())));
+            state.viewBuilder.selectionStep(new SelectionStep.IncludePredicate(element -> ids.contains(element.id())));
         }
     }
 
@@ -151,13 +151,13 @@ final class ViewCompiler {
             ViewState state
     ) {
         if (!excludeStatement.selectorExpression().isEmpty()) {
-            state.viewBuilder.addSelectionStep(new SelectionStep.ExcludePredicate(
+            state.viewBuilder.selectionStep(new SelectionStep.ExcludePredicate(
                     SelectorCompiler.compileElementPredicate(
                             context, sourceName, excludeStatement.selectorExpression())));
         } else {
             Set<String> ids = collectReferencedIds(
                     context, sourceName, excludeStatement.softIdentifier(), state.elementReferences);
-            state.viewBuilder.addSelectionStep(new SelectionStep.ExcludePredicate(element -> ids.contains(element.id())));
+            state.viewBuilder.selectionStep(new SelectionStep.ExcludePredicate(element -> ids.contains(element.id())));
         }
     }
 
@@ -176,7 +176,7 @@ final class ViewCompiler {
                 ? Integer.parseInt(scopeStatement.depthValue.getText()) : 1;
         context.symbols.addReference(SymbolKind.ELEMENT, targetId, span);
         state.elementReferences.add(new PendingView.ElementReference(targetId, span));
-        state.viewBuilder.addSelectionStep(new SelectionStep.Scope(targetId, depth));
+        state.viewBuilder.selectionStep(new SelectionStep.Scope(targetId, depth));
     }
 
     private static void compileNeighbors(
@@ -185,7 +185,7 @@ final class ViewCompiler {
     ) {
         int depth = neighborsStatement.depthValue != null
                 ? Integer.parseInt(neighborsStatement.depthValue.getText()) : 1;
-        viewBuilder.addSelectionStep(new SelectionStep.IncludeNeighbors(depth));
+        viewBuilder.selectionStep(new SelectionStep.IncludeNeighbors(depth));
     }
 
     private static void compileEdgesFilter(

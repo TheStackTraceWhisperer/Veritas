@@ -5,7 +5,7 @@ import java.util.Objects;
 /**
  * Browser asset (CDN script, CDN stylesheet, inline JS, or inline CSS) required by an {@link HtmlViewer}.
  */
-public final class WebAsset {
+public record WebAsset(Kind kind, String value) {
 
     public enum Kind {
         CDN_SCRIPT,
@@ -14,12 +14,9 @@ public final class WebAsset {
         INLINE_STYLESHEET
     }
 
-    private final Kind kind;
-    private final String value;
-
-    private WebAsset(Kind kind, String value) {
-        this.kind = Objects.requireNonNull(kind, "kind must not be null");
-        this.value = Objects.requireNonNull(value, "value must not be null");
+    public WebAsset {
+        Objects.requireNonNull(kind, "kind must not be null");
+        Objects.requireNonNull(value, "value must not be null");
     }
 
     public static WebAsset cdnScript(String url) {
@@ -38,14 +35,6 @@ public final class WebAsset {
         return new WebAsset(Kind.INLINE_STYLESHEET, stylesheet);
     }
 
-    public Kind kind() {
-        return kind;
-    }
-
-    public String value() {
-        return value;
-    }
-
     public String toHtmlTag() {
         return switch (kind) {
             case CDN_SCRIPT -> "<script src=\"" + escapeAttribute(value) + "\"></script>";
@@ -60,21 +49,5 @@ public final class WebAsset {
                 .replace("\"", "&quot;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;");
-    }
-
-    @Override
-    public boolean equals(Object otherObject) {
-        if (this == otherObject) {
-            return true;
-        }
-        if (!(otherObject instanceof WebAsset other)) {
-            return false;
-        }
-        return kind == other.kind && value.equals(other.value);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(kind, value);
     }
 }

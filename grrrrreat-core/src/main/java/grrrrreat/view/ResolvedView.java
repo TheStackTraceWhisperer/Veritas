@@ -1,6 +1,7 @@
 package grrrrreat.view;
 
 import grrrrreat.view.style.CanvasStyle;
+import lombok.With;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -13,20 +14,21 @@ import java.util.Optional;
 /**
  * Viewer-agnostic intermediate representation (IR) of a projected diagram view.
  */
-public final class ResolvedView {
-
+@lombok.Builder(toBuilder = true, builderClassName = "Builder")
+@With
+public record ResolvedView(
+        String key,
+        String title,
+        String description,
+        String viewer,
+        boolean animateEdges,
+        LayoutConfiguration layout,
+        CanvasStyle canvas,
+        List<ResolvedNode> nodes,
+        List<ResolvedEdge> edges,
+        Map<String, Object> extensions
+) {
     public static final String DEFAULT_VIEWER = "elk";
-
-    private final String key;
-    private final String title;
-    private final String description;
-    private final String viewer;
-    private final boolean animateEdges;
-    private final LayoutConfiguration layout;
-    private final CanvasStyle canvas;
-    private final List<ResolvedNode> nodes;
-    private final List<ResolvedEdge> edges;
-    private final Map<String, Object> extensions;
 
     public ResolvedView(
             String key,
@@ -55,68 +57,16 @@ public final class ResolvedView {
         this(key, title, description, viewer, false, layout, canvas, nodes, edges, extensions);
     }
 
-    public ResolvedView(
-            String key,
-            String title,
-            String description,
-            String viewer,
-            boolean animateEdges,
-            LayoutConfiguration layout,
-            CanvasStyle canvas,
-            List<ResolvedNode> nodes,
-            List<ResolvedEdge> edges,
-            Map<String, Object> extensions
-    ) {
-        this.key = Objects.requireNonNull(key, "key must not be null");
-        this.title = title == null || title.isBlank() ? key : title;
-        this.description = description == null ? "" : description;
-        this.viewer = (viewer == null || viewer.isBlank()) ? DEFAULT_VIEWER : viewer.trim();
-        this.animateEdges = animateEdges;
-        this.layout = layout == null ? LayoutConfiguration.DEFAULT : layout;
-        this.canvas = canvas == null ? CanvasStyle.DEFAULT : canvas;
-        this.nodes = List.copyOf(nodes == null ? List.of() : nodes);
-        this.edges = List.copyOf(edges == null ? List.of() : edges);
-        this.extensions = Collections.unmodifiableMap(new LinkedHashMap<>(extensions == null ? Map.of() : extensions));
-    }
-
-    public String key() {
-        return key;
-    }
-
-    public String title() {
-        return title;
-    }
-
-    public String description() {
-        return description;
-    }
-
-    public String viewer() {
-        return viewer;
-    }
-
-    public boolean animateEdges() {
-        return animateEdges;
-    }
-
-    public LayoutConfiguration layout() {
-        return layout;
-    }
-
-    public CanvasStyle canvas() {
-        return canvas;
-    }
-
-    public List<ResolvedNode> nodes() {
-        return nodes;
-    }
-
-    public List<ResolvedEdge> edges() {
-        return edges;
-    }
-
-    public Map<String, Object> extensions() {
-        return extensions;
+    public ResolvedView {
+        Objects.requireNonNull(key, "key must not be null");
+        title = title == null || title.isBlank() ? key : title;
+        description = description == null ? "" : description;
+        viewer = (viewer == null || viewer.isBlank()) ? DEFAULT_VIEWER : viewer.trim();
+        layout = layout == null ? LayoutConfiguration.DEFAULT : layout;
+        canvas = canvas == null ? CanvasStyle.DEFAULT : canvas;
+        nodes = List.copyOf(nodes == null ? List.of() : nodes);
+        edges = List.copyOf(edges == null ? List.of() : edges);
+        extensions = Collections.unmodifiableMap(new LinkedHashMap<>(extensions == null ? Map.of() : extensions));
     }
 
     public Optional<ResolvedNode> findNode(String id) {
@@ -136,10 +86,6 @@ public final class ResolvedView {
     }
 
     public ResolvedView withNodesAndEdges(List<ResolvedNode> newNodes, List<ResolvedEdge> newEdges) {
-        return new ResolvedView(key, title, description, viewer, animateEdges, layout, canvas, newNodes, newEdges, extensions);
-    }
-
-    public ResolvedView withExtensions(Map<String, Object> newExtensions) {
-        return new ResolvedView(key, title, description, viewer, animateEdges, layout, canvas, nodes, edges, newExtensions);
+        return withNodes(newNodes).withEdges(newEdges);
     }
 }

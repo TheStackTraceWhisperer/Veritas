@@ -11,22 +11,16 @@ import java.util.Optional;
  * When empty (no kinds registered), ad-hoc kinds are allowed by default unless explicitly disabled.
  * Once any kind is registered, unknown kinds are rejected unless {@code allowAdHocKinds} is enabled.
  */
-public final class Vocabulary {
-
-    private final String name;
-    private final Map<String, ElementKind> elementKinds;
-    private final Map<String, RelationKind> relationKinds;
-    private final boolean allowAdHocKinds;
-
-    private Vocabulary(Builder builder) {
-        this.name = builder.name == null || builder.name.isBlank() ? "default" : builder.name.trim();
-        this.elementKinds = Collections.unmodifiableMap(new LinkedHashMap<>(builder.elementKinds));
-        this.relationKinds = Collections.unmodifiableMap(new LinkedHashMap<>(builder.relationKinds));
-        if (builder.allowAdHocExplicit != null) {
-            this.allowAdHocKinds = builder.allowAdHocExplicit;
-        } else {
-            this.allowAdHocKinds = this.elementKinds.isEmpty() && this.relationKinds.isEmpty();
-        }
+public record Vocabulary(
+        String name,
+        Map<String, ElementKind> elementKinds,
+        Map<String, RelationKind> relationKinds,
+        boolean allowAdHocKinds
+) {
+    public Vocabulary {
+        name = (name == null || name.isBlank()) ? "default" : name.trim();
+        elementKinds = Collections.unmodifiableMap(new LinkedHashMap<>(elementKinds == null ? Map.of() : elementKinds));
+        relationKinds = Collections.unmodifiableMap(new LinkedHashMap<>(relationKinds == null ? Map.of() : relationKinds));
     }
 
     public static Vocabulary empty() {
@@ -35,22 +29,6 @@ public final class Vocabulary {
 
     public static Builder builder(String name) {
         return new Builder(name);
-    }
-
-    public String name() {
-        return name;
-    }
-
-    public Map<String, ElementKind> elementKinds() {
-        return elementKinds;
-    }
-
-    public Map<String, RelationKind> relationKinds() {
-        return relationKinds;
-    }
-
-    public boolean allowAdHocKinds() {
-        return allowAdHocKinds;
     }
 
     public Optional<ElementKind> findElementKind(String name) {
@@ -74,18 +52,16 @@ public final class Vocabulary {
      */
     public Vocabulary merge(Vocabulary other) {
         Objects.requireNonNull(other, "other must not be null");
-        Builder builder = builder(this.name);
-        this.elementKinds.values().forEach(builder::elementKind);
+        Builder builder = builder(name);
+        elementKinds.values().forEach(builder::elementKind);
         other.elementKinds.values().forEach(builder::elementKind);
-        this.relationKinds.values().forEach(builder::relationKind);
+        relationKinds.values().forEach(builder::relationKind);
         other.relationKinds.values().forEach(builder::relationKind);
-        if (this.elementKinds.isEmpty() && this.relationKinds.isEmpty()
+        if (elementKinds.isEmpty() && relationKinds.isEmpty()
                 && other.elementKinds.isEmpty() && other.relationKinds.isEmpty()) {
-            builder.allowAdHocKinds(this.allowAdHocKinds || other.allowAdHocKinds);
-        } else if (this.allowAdHocKinds && other.allowAdHocKinds) {
-            builder.allowAdHocKinds(true);
+            builder.allowAdHocKinds(allowAdHocKinds || other.allowAdHocKinds);
         } else {
-            builder.allowAdHocKinds(false);
+            builder.allowAdHocKinds(allowAdHocKinds && other.allowAdHocKinds);
         }
         return builder.build();
     }
@@ -118,7 +94,10 @@ public final class Vocabulary {
         }
 
         public Vocabulary build() {
-            return new Vocabulary(this);
+            boolean effectiveAllowAdHoc = allowAdHocExplicit != null
+                    ? allowAdHocExplicit
+                    : elementKinds.isEmpty() && relationKinds.isEmpty();
+            return new Vocabulary(name, elementKinds, relationKinds, effectiveAllowAdHoc);
         }
     }
 }

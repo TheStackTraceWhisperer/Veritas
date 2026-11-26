@@ -30,7 +30,7 @@ class CoreModelAndHtmlTest {
     @Test
     void validatesWithSourceSpansAndRendersHtmlWithoutGroovy() {
         Vocabulary vocabulary = Vocabulary.builder("core-vocab")
-                .elementKind(ElementKind.builder("service").allowChildren("module").build())
+                .elementKind(ElementKind.builder("service").allowedChild("module").build())
                 .elementKind(ElementKind.builder("module").build())
                 .relationKind(RelationKind.builder("calls").build())
                 .build();

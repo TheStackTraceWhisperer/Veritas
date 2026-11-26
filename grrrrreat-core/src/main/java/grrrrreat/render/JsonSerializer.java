@@ -73,7 +73,7 @@ final class JsonSerializer {
         builder.append("{");
         field(builder, "background", canvas.background(), true);
         field(builder, "font", canvas.font(), true);
-        field(builder, "extra", canvas.extra(), false);
+        field(builder, "extra", canvas.extras(), false);
         builder.append("}");
     }
 
@@ -120,7 +120,7 @@ final class JsonSerializer {
         field(builder, "badge", style.badge(), true);
         field(builder, "icon", style.icon(), true);
         field(builder, "fontSize", style.fontSize(), true);
-        field(builder, "extra", style.extra(), false);
+        field(builder, "extra", style.extras(), false);
         builder.append("}");
     }
 
@@ -178,7 +178,7 @@ final class JsonSerializer {
         field(builder, "arrowHead", style.arrowHead(), true);
         field(builder, "routing", style.routing(), true);
         field(builder, "animated", style.animated(), true);
-        field(builder, "extra", style.extra(), false);
+        field(builder, "extra", style.extras(), false);
         builder.append("}");
     }
 

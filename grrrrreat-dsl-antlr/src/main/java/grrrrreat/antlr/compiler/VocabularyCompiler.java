@@ -71,7 +71,7 @@ final class VocabularyCompiler {
     ) {
         if (body.ALLOWS() != null) {
             for (GrrrrreatParser.SoftIdentifierContext allowed : body.softIdentifier()) {
-                kindBuilder.allowChildren(allowed.getText());
+                kindBuilder.allowedChild(allowed.getText());
             }
         } else if (body.TAGS() != null && body.tagValues() != null) {
             kindBuilder.defaultTags(SyntaxUtilities.extractTagValues(body.tagValues()));
