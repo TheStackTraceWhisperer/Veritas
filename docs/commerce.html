@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Acme Commerce Platform — grrrrreat</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/elkjs@0.13.0/lib/elk.bundled.js"></script>
+  <style>
+@keyframes grrrrreat-edge-flow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+.edge-flow-line {
+  display: none;
+  pointer-events: none;
+  stroke-dasharray: 8 6;
+  animation: grrrrreat-edge-flow 0.9s linear infinite;
+}
+.edge-group.is-animated .edge-flow-line {
+  display: inline;
+}
+.edge-group.is-animated .edge-base-line {
+  opacity: 0.35;
+}
+.grr-svg-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  line-height: 1;
+  pointer-events: none;
+}
+.grr-cluster-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+</style>
+  <style>
+.model-doc {
+  padding: 24px 28px 48px;
+  max-width: 1280px;
+  margin: 0 auto;
+  color: #0f172a;
+  font-size: 13px;
+}
+.model-header {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.model-header h1 { margin: 0 0 4px; font-size: 18px; }
+.model-desc { margin: 0 0 12px; color: #475569; }
+.model-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: #334155;
+}
+.stat-pill .grr-icon {
+  font-size: 11px;
+  color: #475569;
+}
+.model-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.model-icon-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.model-endpoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.model-endpoint-icon {
+  font-size: 11px;
+  opacity: 0.85;
+}
+.model-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+.tab-group { display: flex; gap: 6px; }
+.tab-btn {
+  background: #e2e8f0;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+.model-section {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  margin-bottom: 18px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.model-section h2 {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+.model-table-wrap { overflow-x: auto; }
+.model-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.model-table th {
+  padding: 9px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+.model-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: top;
+}
+.model-table tr.clickable-row { cursor: pointer; }
+.model-table tr.clickable-row:hover { background: #f0f9ff; }
+.model-table tr.selected-node { background: #e0f2fe; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+.kind-pill {
+  display: inline-block;
+  background: #e0f2fe;
+  color: #0369a1;
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-pill {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 11px;
+  margin: 1px 3px 1px 0;
+}
+.model-json-wrap {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+</style>
+
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 52px 1fr;
+    overflow: hidden;
+  }
+  body.with-sidebar { grid-template-columns: 250px 1fr 310px; }
+  body.single-view { grid-template-columns: 1fr 310px; }
+  body.single-view aside.sidebar { display: none; }
+  header {
+    grid-column: 1 / -1;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+  .brand span { color: var(--accent); }
+  .toolbar { display: flex; align-items: center; gap: 8px; }
+  .toolbar input {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    width: 220px;
+  }
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn:hover { background: #475569; }
+  .btn.btn-active {
+    background: rgba(56,189,248,0.2);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  aside.sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 4px 0 8px;
+  }
+  .view-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 9px 10px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .view-btn:hover { background: rgba(148,163,184,0.1); }
+  .view-btn.active {
+    background: rgba(56,189,248,0.14);
+    border-color: rgba(56,189,248,0.45);
+  }
+  .view-title { font-size: 13px; font-weight: 600; }
+  .view-meta { font-size: 11px; color: var(--muted); }
+  main.stage {
+    position: relative;
+    overflow: hidden;
+    background: #f1f5f9;
+    color: #0f172a;
+    cursor: grab;
+  }
+  main.stage.dragging { cursor: grabbing; }
+  main.stage.document-mode {
+    overflow: auto;
+    cursor: default;
+  }
+  #canvasMount {
+    transform-origin: 0 0;
+    display: inline-block;
+    min-width: 100%;
+    min-height: 100%;
+  }
+  main.stage.document-mode #canvasMount {
+    display: block;
+    transform: none !important;
+  }
+  .viewer-message {
+    padding: 32px;
+    font-size: 14px;
+    color: #475569;
+  }
+  .viewer-error { color: #b91c1c; font-weight: 600; }
+  .dimmed { opacity: 0.22; }
+  .selected-node rect, .selected-node polygon, .selected-node path, .selected-node circle {
+    stroke: #0284c7 !important;
+    stroke-width: 3px !important;
+  }
+  aside.inspector {
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    padding: 14px;
+    overflow-y: auto;
+    font-size: 13px;
+  }
+  .kv { margin-bottom: 10px; }
+  .kv-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; text-transform: uppercase; }
+  .tag {
+    display: inline-block;
+    background: var(--panel-2);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    margin: 2px 4px 2px 0;
+  }
+  .rel-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .grr-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .grr-icon-glyph { font-style: normal; }
+  .inspector-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .inspector-icon-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body class="with-sidebar">
+<header>
+  <div class="brand"><span>grrrrreat</span> · Acme Commerce Platform</div>
+  <div class="toolbar">
+    <input id="searchBox" type="search" placeholder="Filter elements by name, id, kind, tag..."/>
+    <button class="btn" id="flowAnimBtn" title="Toggle animated flow lines on edges">Flow: Off</button>
+    <button class="btn" id="zoomInBtn">+</button>
+    <button class="btn" id="zoomOutBtn">-</button>
+    <button class="btn" id="fitBtn">Fit</button>
+    <button class="btn" id="exportSvgBtn">Export SVG</button>
+  </div>
+</header>
+<aside class="sidebar">
+  <div class="section-title">Views (4)</div>
+    <button class="view-btn active" data-view-key="landscape"><span class="view-title">Commerce Platform Landscape</span><span class="view-meta">5 nodes · 4 edges</span></button>
+    <button class="view-btn" data-view-key="commerce-detail"><span class="view-title">Commerce Domain Services</span><span class="view-meta">7 nodes · 7 edges</span></button>
+    <button class="view-btn" data-view-key="orders-internals"><span class="view-title">Order Service Internals</span><span class="view-meta">8 nodes · 8 edges</span></button>
+    <button class="view-btn" data-view-key="model-definition"><span class="view-title">Model Definition</span><span class="view-meta">15 nodes · 13 edges</span></button>
+
+</aside>
+<main class="stage" id="stage">
+  <div id="canvasMount"></div>
+</main>
+<aside class="inspector" id="inspector">
+  <div class="section-title">Inspector</div>
+  <p style="color:var(--muted);">Click any element in the diagram to inspect its properties, tags, and relationships.</p>
+</aside>
+<script>
+(function() {
+  const VIEW_DATA = {"landscape":{"key":"landscape","title":"Commerce Platform Landscape","description":"High-level domains and actors with implied cross-domain relationships","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":85,"nodeSpacing":50,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":false,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"implied:customer-\u003ecommerce:uses","sourceId":"customer","targetId":"commerce","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":true,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:billing-\u003ecommerce:consumes","sourceId":"billing","targetId":"commerce","kind":"consumes","label":"OrderCreated","directed":true,"implied":true,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:ops-\u003ebilling:uses","sourceId":"ops","targetId":"billing","kind":"uses","label":"Audits settlements","directed":true,"implied":true,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:commerce-\u003ebilling:calls","sourceId":"commerce","targetId":"billing","kind":"calls","label":"Authorizes payment","directed":true,"implied":true,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}}],"extensions":{}},"commerce-detail":{"key":"commerce-detail","title":"Commerce Domain Services","description":"Services inside Commerce alongside immediate external neighbors","viewer":"elk","animateEdges":false,"layout":{"direction":"TB","rankSpacing":75,"nodeSpacing":45,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":false,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":false,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":null,"cluster":false,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"implied:gateway-\u003eorders:calls","sourceId":"gateway","targetId":"orders","kind":"calls","label":"POST /orders","directed":true,"implied":true,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003ecatalog:calls","sourceId":"orders","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":true,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003eevents:publishes","sourceId":"orders","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":true,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{"aggregatedCount":1}},{"id":"implied:orders-\u003epayments:calls","sourceId":"orders","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":true,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{"aggregatedCount":1}}],"extensions":{}},"orders-internals":{"key":"orders-internals","title":"Order Service Internals","description":"Modules and storage inside Order Service with immediate dependencies","viewer":"elk","animateEdges":false,"layout":{"direction":"LR","rankSpacing":80,"nodeSpacing":40,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":null,"cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":null,"cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":null,"cluster":false,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":null,"cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":null,"cluster":false,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}},"model-definition":{"key":"model-definition","title":"Model Definition","description":"Raw modeled elements, properties, and relationships","viewer":"model","animateEdges":false,"layout":{"direction":"TB","rankSpacing":72,"nodeSpacing":44,"clusterPadding":24,"hints":{}},"canvas":{"background":"#f8fafc","font":"Inter, system-ui, sans-serif","extra":{}},"nodes":[{"id":"customer","qualifiedId":"customer","depth":0,"kind":"actor","name":"Shopper","description":"End-user browsing and placing orders","parentNodeId":null,"cluster":false,"label":"Shopper","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"ops","qualifiedId":"ops","depth":0,"kind":"actor","name":"Operations Analyst","description":"Monitors payment settlements and order exceptions","parentNodeId":null,"cluster":false,"label":"Operations Analyst","sublabel":"actor","tags":["person"],"props":{},"style":{"shape":"person","fill":"#dbeafe","stroke":"#1d4ed8","color":"#1e3a8a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-user","fontSize":null,"extra":{}},"metadata":{}},{"id":"commerce","qualifiedId":"commerce","depth":0,"kind":"domain","name":"Commerce Domain","description":"Core storefront, catalog, and order orchestration","parentNodeId":null,"cluster":true,"label":"Commerce Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"gateway","qualifiedId":"commerce/gateway","depth":1,"kind":"service","name":"API Gateway","description":"Edge HTTP routing and authentication","parentNodeId":"commerce","cluster":false,"label":"API Gateway","sublabel":"service","tags":[],"props":{"owner":"platform-team","tech":"Netty"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders","qualifiedId":"commerce/orders","depth":1,"kind":"service","name":"Order Service","description":"Manages checkout lifecycle and order state","parentNodeId":"commerce","cluster":true,"label":"Order Service","sublabel":"service","tags":["critical"],"props":{"owner":"orders-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-api","qualifiedId":"commerce/orders/order-api","depth":2,"kind":"module","name":"Order REST API","description":"Validates cart payloads and starts checkout","parentNodeId":"orders","cluster":false,"label":"Order REST API","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"order-saga","qualifiedId":"commerce/orders/order-saga","depth":2,"kind":"module","name":"Checkout Saga","description":"Coordinates inventory reservation and payment capture","parentNodeId":"orders","cluster":false,"label":"Checkout Saga","sublabel":"module","tags":[],"props":{},"style":{"shape":"box","fill":"#ecfeff","stroke":"#0891b2","color":"#0f172a","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-cube","fontSize":null,"extra":{}},"metadata":{}},{"id":"orders-db","qualifiedId":"commerce/orders/orders-db","depth":2,"kind":"datastore","name":"Orders PostgreSQL","description":"Stores orders and saga state","parentNodeId":"orders","cluster":false,"label":"Orders PostgreSQL","sublabel":"datastore","tags":["storage"],"props":{"engine":"PostgreSQL 17"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog","qualifiedId":"commerce/catalog","depth":1,"kind":"service","name":"Catalog Service","description":"Product inventory and pricing","parentNodeId":"commerce","cluster":true,"label":"Catalog Service","sublabel":"service","tags":[],"props":{"owner":"catalog-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"catalog-db","qualifiedId":"commerce/catalog/catalog-db","depth":2,"kind":"datastore","name":"Catalog Store","description":"Product SKU index","parentNodeId":"catalog","cluster":false,"label":"Catalog Store","sublabel":"datastore","tags":["storage"],"props":{"engine":"Redis + Postgres"},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"events","qualifiedId":"commerce/events","depth":1,"kind":"topic","name":"Order Events","description":"Kafka topic for OrderCreated and OrderPaid","parentNodeId":"commerce","cluster":false,"label":"Order Events","sublabel":"topic","tags":["async"],"props":{"broker":"Kafka"},"style":{"shape":"hexagon","fill":"#f3e8ff","stroke":"#9333ea","color":"#581c87","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-bolt","fontSize":null,"extra":{}},"metadata":{}},{"id":"billing","qualifiedId":"billing","depth":0,"kind":"domain","name":"Billing Domain","description":"Payment authorization and ledger reconciliation","parentNodeId":null,"cluster":true,"label":"Billing Domain","sublabel":"domain","tags":[],"props":{},"style":{"shape":"rounded","fill":"#f1f5f9","stroke":"#64748b","color":"#0f172a","strokeWidth":null,"dashed":true,"badge":null,"icon":"fa-solid fa-layer-group","fontSize":null,"extra":{}},"metadata":{}},{"id":"payments","qualifiedId":"billing/payments","depth":1,"kind":"service","name":"Payments Service","description":"Authorizes and settles customer payments","parentNodeId":"billing","cluster":true,"label":"Payments Service","sublabel":"service","tags":["critical","pci"],"props":{"owner":"payments-team","tech":"Java 25"},"style":{"shape":"rounded","fill":"#e0f2fe","stroke":"#0284c7","color":"#0c4a6e","strokeWidth":2.5,"dashed":null,"badge":"CORE","icon":"fa-solid fa-server","fontSize":null,"extra":{}},"metadata":{}},{"id":"ledger-db","qualifiedId":"billing/payments/ledger-db","depth":2,"kind":"datastore","name":"Payment Ledger","description":"Immutable double-entry ledger","parentNodeId":"payments","cluster":false,"label":"Payment Ledger","sublabel":"datastore","tags":["storage","pci"],"props":{},"style":{"shape":"cylinder","fill":"#fef3c7","stroke":"#d97706","color":"#78350f","strokeWidth":null,"dashed":null,"badge":null,"icon":"fa-solid fa-database","fontSize":null,"extra":{}},"metadata":{}},{"id":"stripe","qualifiedId":"billing/stripe","depth":1,"kind":"service","name":"Stripe Gateway","description":"External card processor","parentNodeId":"billing","cluster":false,"label":"Stripe Gateway","sublabel":"service","tags":["external"],"props":{},"style":{"shape":"rounded","fill":"#e2e8f0","stroke":"#64748b","color":"#0c4a6e","strokeWidth":null,"dashed":true,"badge":"EXT","icon":"fa-solid fa-cloud","fontSize":null,"extra":{}},"metadata":{}}],"edges":[{"id":"rel-1","sourceId":"order-api","targetId":"order-saga","kind":"calls","label":"Starts checkout","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-2","sourceId":"order-saga","targetId":"orders-db","kind":"writesTo","label":"Persists order state","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-3","sourceId":"catalog","targetId":"catalog-db","kind":"readsFrom","label":"Queries SKUs","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-4","sourceId":"customer","targetId":"gateway","kind":"uses","label":"Browses \u0026 checks out","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTPS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-5","sourceId":"gateway","targetId":"order-api","kind":"calls","label":"POST /orders","directed":true,"implied":false,"tags":[],"props":{"protocol":"HTTP/2"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-6","sourceId":"gateway","targetId":"catalog","kind":"calls","label":"GET /products","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-7","sourceId":"order-saga","targetId":"catalog","kind":"calls","label":"Reserves stock","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-8","sourceId":"order-saga","targetId":"events","kind":"publishes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-9","sourceId":"payments","targetId":"ledger-db","kind":"writesTo","label":"Appends postings","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-10","sourceId":"payments","targetId":"events","kind":"consumes","label":"OrderCreated","directed":true,"implied":false,"tags":["async"],"props":{},"style":{"stroke":"#9333ea","color":"#6b21a8","strokeWidth":null,"dashed":true,"arrowHead":null,"routing":null,"layout":null,"animated":true,"extra":{}},"metadata":{}},{"id":"rel-11","sourceId":"payments","targetId":"stripe","kind":"calls","label":"Captures charge","directed":true,"implied":false,"tags":[],"props":{"protocol":"REST/TLS"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-12","sourceId":"ops","targetId":"payments","kind":"uses","label":"Audits settlements","directed":true,"implied":false,"tags":[],"props":{},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}},{"id":"rel-13","sourceId":"order-saga","targetId":"payments","kind":"calls","label":"Authorizes payment","directed":true,"implied":false,"tags":[],"props":{"protocol":"gRPC"},"style":{"stroke":"#475569","color":"#334155","strokeWidth":null,"dashed":null,"arrowHead":null,"routing":null,"layout":null,"animated":null,"extra":{}},"metadata":{}}],"extensions":{}}};
+  const VIEWERS = {
+    "elk": async (containerEl, viewData, helpers) => {
+  containerEl.dataset.mode = 'canvas';
+  const nodes = viewData.nodes || [];
+  const edges = viewData.edges || [];
+  if (nodes.length === 0) {
+    containerEl.innerHTML = '<div class="viewer-message">This view has no elements.</div>';
+    return;
+  }
+  if (typeof ELK === 'undefined') {
+    containerEl.innerHTML = '<div class="viewer-message viewer-error">ELK.js failed to load from CDN (' + helpers.escapeHtml('https://cdn.jsdelivr.net/npm/elkjs@0.13.0/lib/elk.bundled.js') + '). Check network connectivity.</div>';
+    return;
+  }
+
+  const dirMap = { TB: 'DOWN', LR: 'RIGHT', BT: 'UP', RL: 'LEFT' };
+  const layout = viewData.layout || {};
+  const dir = dirMap[String(layout.direction || 'TB').toUpperCase()] || 'DOWN';
+  const rankSpacing = layout.rankSpacing || 72;
+  const nodeSpacing = layout.nodeSpacing || 44;
+  const clusterPad = layout.clusterPadding != null ? layout.clusterPadding : 24;
+
+  const nodeById = {};
+  const childrenByParent = {};
+  for (const n of nodes) {
+    nodeById[n.id] = n;
+    childrenByParent[n.id] = [];
+  }
+  const roots = [];
+  for (const n of nodes) {
+    if (n.parentNodeId && nodeById[n.parentNodeId]) {
+      childrenByParent[n.parentNodeId].push(n);
+    } else {
+      roots.push(n);
+    }
+  }
+
+  function measureLeaf(n) {
+    const st = n.style || {};
+    const fontSize = st.fontSize || 13;
+    const lines = String(n.label || n.name || n.id).split(/\r?\n/);
+    const maxChars = Math.max(...lines.map(l => l.length), (n.sublabel ? n.sublabel.length + 2 : 0));
+    const badgeExtra = st.badge ? 26 : 0;
+    const hasIcon = Boolean(st.icon);
+    let w = Math.max(140, Math.ceil(maxChars * fontSize * 0.64 + 38 + badgeExtra));
+    let h = Math.max(58, Math.ceil(28 + lines.length * (fontSize + 5) + (n.sublabel ? 15 : 0) + (hasIcon ? 24 : 0)));
+    const shape = String(st.shape || 'rounded').toLowerCase();
+    if (shape === 'diamond') { w = Math.ceil(w * 1.28); h = Math.ceil(h * 1.35); }
+    if (shape === 'cylinder' || shape === 'database' || shape === 'person' || shape === 'actor') { h += 14; }
+    return { width: w, height: h };
+  }
+
+  function toElkNode(n) {
+    const kids = childrenByParent[n.id] || [];
+    const isCluster = Boolean(n.cluster && kids.length > 0);
+    if (isCluster) {
+      return {
+        id: n.id,
+        labels: [{ text: String(n.label || n.name || n.id) }],
+        layoutOptions: {
+          'elk.padding': `[top=42,left=${clusterPad},bottom=${clusterPad},right=${clusterPad}]`,
+          'elk.nodeLabels.placement': 'INSIDE V_TOP H_LEFT'
+        },
+        children: kids.map(toElkNode)
+      };
+    }
+    const dims = measureLeaf(n);
+    return { id: n.id, width: dims.width, height: dims.height };
+  }
+
+  function isReverseLayout(edge) {
+    return Boolean(edge && edge.style && String(edge.style.layout || '').toLowerCase() === 'reverse');
+  }
+
+  function resolveArrowHead(edge) {
+    const raw = edge && edge.style && edge.style.arrowHead
+      ? String(edge.style.arrowHead).toLowerCase()
+      : '';
+    if (raw === 'none' || raw === 'hollow' || raw === 'open' || raw === 'solid') {
+      return raw;
+    }
+    return edge && edge.directed ? 'solid' : 'none';
+  }
+
+  const elkGraph = {
+    id: 'root',
+    layoutOptions: {
+      'elk.algorithm': 'layered',
+      'elk.direction': dir,
+      'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
+      'elk.edgeRouting': 'ORTHOGONAL',
+      'elk.spacing.nodeNode': String(nodeSpacing),
+      'elk.layered.spacing.nodeNodeBetweenLayers': String(rankSpacing),
+      'elk.layered.spacing.edgeNodeBetweenLayers': String(Math.round(rankSpacing * 0.5)),
+      'elk.padding': '[top=36,left=36,bottom=36,right=36]'
+    },
+    children: roots.map(toElkNode),
+    edges: edges
+      .filter(e => nodeById[e.sourceId] && nodeById[e.targetId])
+      .map(e => {
+        const rev = isReverseLayout(e);
+        return {
+          id: e.id,
+          sources: [rev ? e.targetId : e.sourceId],
+          targets: [rev ? e.sourceId : e.targetId],
+          labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
+        };
+      })
+  };
+
+  const elk = new ELK();
+  const laidOut = await elk.layout(elkGraph);
+
+  const absPos = { root: { x: 0, y: 0, width: laidOut.width || 800, height: laidOut.height || 600 } };
+  function collectPositions(elkNode, ox, oy) {
+    if (elkNode.id !== 'root') {
+      absPos[elkNode.id] = {
+        x: ox + (elkNode.x || 0),
+        y: oy + (elkNode.y || 0),
+        width: elkNode.width || 140,
+        height: elkNode.height || 60
+      };
+    }
+    const baseX = elkNode.id === 'root' ? 0 : absPos[elkNode.id].x;
+    const baseY = elkNode.id === 'root' ? 0 : absPos[elkNode.id].y;
+    for (const child of (elkNode.children || [])) {
+      collectPositions(child, baseX, baseY);
+    }
+  }
+  collectPositions(laidOut, 0, 0);
+
+  const svgW = Math.max(320, Math.ceil((laidOut.width || 600) + 20));
+  const svgH = Math.max(220, Math.ceil((laidOut.height || 400) + 20));
+  const canvas = viewData.canvas || {};
+  const bg = canvas.background || '#ffffff';
+  const font = canvas.font || 'Inter, system-ui, sans-serif';
+
+  const edgeMetaById = {};
+  for (const e of edges) edgeMetaById[e.id] = e;
+
+  const markerIds = new Map();
+  for (const e of edges) {
+    const c = (e.style && e.style.stroke) || (e.implied ? '#94a3b8' : '#64748b');
+    const arrowKind = resolveArrowHead(e);
+    if (arrowKind !== 'none') {
+      const key = c + '|' + arrowKind;
+      if (!markerIds.has(key)) markerIds.set(key, 'arrow-' + markerIds.size);
+    }
+  }
+
+  const esc = helpers.escapeHtml;
+  const renderIcon = helpers.renderIconHtml || (() => '');
+  const parts = [];
+  parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:${esc(bg)};font-family:${esc(font)};">`);
+  parts.push('<defs><filter id="node-shadow" x="-8%" y="-8%" width="116%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/></filter>');
+  for (const [key, mid] of markerIds.entries()) {
+    const sep = key.lastIndexOf('|');
+    const col = key.slice(0, sep);
+    const arrowKind = key.slice(sep + 1);
+    if (arrowKind === 'hollow') {
+      parts.push(`<marker id="${mid}" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0.8 1.4 L 9.2 5 L 0.8 8.6 z" fill="${esc(bg)}" stroke="${esc(col)}" stroke-width="1.3" stroke-linejoin="round"/></marker>`);
+    } else if (arrowKind === 'open') {
+      parts.push(`<marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="${esc(col)}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>`);
+    } else {
+      parts.push(`<marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="${esc(col)}"/></marker>`);
+    }
+  }
+  parts.push('</defs>');
+
+  const depthOf = (n) => {
+    let d = 0, cur = n;
+    while (cur && cur.parentNodeId && nodeById[cur.parentNodeId]) { d++; cur = nodeById[cur.parentNodeId]; }
+    return d;
+  };
+
+  const clusters = nodes.filter(n => n.cluster && (childrenByParent[n.id] || []).length > 0)
+    .sort((a, b) => depthOf(a) - depthOf(b));
+  const leaves = nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
+
+  parts.push('<g class="clusters">');
+  for (const n of clusters) {
+    const p = absPos[n.id];
+    if (!p) continue;
+    const st = n.style || {};
+    const fill = st.fill || '#f8fafc';
+    const stroke = st.stroke || '#94a3b8';
+    const color = st.color || '#1e293b';
+    const sw = st.strokeWidth || 1.5;
+    const dash = (st.dashed === false) ? '' : ' stroke-dasharray="6 4"';
+    const iconHtml = st.icon ? renderIcon(st.icon) : '';
+    const textX = iconHtml ? (p.x + 34) : (p.x + 14);
+    parts.push(`<g class="cluster" data-element-id="${esc(n.id)}" style="cursor:pointer;">`);
+    parts.push(`<rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" rx="10" ry="10" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+    if (iconHtml) {
+      parts.push(`<foreignObject x="${p.x + 12}" y="${p.y + 8}" width="20" height="20"><div xmlns="http://www.w3.org/1999/xhtml" class="grr-cluster-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
+    }
+    parts.push(`<text x="${textX}" y="${p.y + 23}" font-size="13" font-weight="700" fill="${esc(color)}">${esc(n.label || n.name)}${n.sublabel ? ` <tspan font-size="11" font-weight="500" opacity="0.7">[${esc(n.sublabel)}]</tspan>` : ''}</text>`);
+    parts.push('</g>');
+  }
+  parts.push('</g>');
+
+  parts.push('<g class="edges">');
+  for (const ee of (laidOut.edges || [])) {
+    const e = edgeMetaById[ee.id];
+    if (!e) continue;
+    const st = e.style || {};
+    const stroke = st.stroke || (e.implied ? '#94a3b8' : '#64748b');
+    const color = st.color || '#334155';
+    const sw = st.strokeWidth || 1.75;
+    const dashed = st.dashed || e.implied;
+    const styledAnimated = Boolean(st.animated === true);
+    const reverseLayout = isReverseLayout(e);
+    const arrowKind = resolveArrowHead(e);
+    const mid = arrowKind !== 'none' ? markerIds.get(stroke + '|' + arrowKind) : null;
+    const off = absPos[ee.container || 'root'] || { x: 0, y: 0 };
+
+    parts.push(`<g class="edge-group" data-edge-id="${esc(e.id)}" data-styled-animated="${styledAnimated}">`);
+    for (const sec of (ee.sections || [])) {
+      const rawPts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint];
+      const pts = reverseLayout ? [...rawPts].reverse() : rawPts;
+      const d = pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${(pt.x + off.x).toFixed(2)} ${(pt.y + off.y).toFixed(2)}`).join(' ');
+      parts.push(`<path class="edge-base-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${sw}"${dashed ? ' stroke-dasharray="6 4"' : ''}${mid ? ` marker-end="url(#${mid})"` : ''}/>`);
+      parts.push(`<path class="edge-flow-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${(sw + 0.6).toFixed(2)}" stroke-linecap="round"/>`);
+    }
+
+    if (e.label) {
+      let lx = 0, ly = 0;
+      const lbl = (ee.labels || [])[0];
+      if (lbl && lbl.x != null && lbl.y != null) {
+        lx = lbl.x + off.x + (lbl.width || 0) / 2;
+        ly = lbl.y + off.y + (lbl.height || 0) / 2;
+      } else if (ee.sections && ee.sections[0]) {
+        const s = ee.sections[0];
+        lx = (s.startPoint.x + s.endPoint.x) / 2 + off.x;
+        ly = (s.startPoint.y + s.endPoint.y) / 2 + off.y;
+      }
+      const lw = Math.max(40, e.label.length * 6.8 + 14);
+      parts.push(`<rect x="${lx - lw / 2}" y="${ly - 10}" width="${lw}" height="20" rx="5" ry="5" fill="#ffffff" fill-opacity="0.93" stroke="#cbd5e1" stroke-width="0.8"/>`);
+      parts.push(`<text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="11" font-weight="500" fill="${esc(color)}">${esc(e.label)}</text>`);
+    }
+    parts.push('</g>');
+  }
+  parts.push('</g>');
+
+  parts.push('<g class="nodes">');
+  for (const n of leaves) {
+    const p = absPos[n.id];
+    if (!p) continue;
+    const st = n.style || {};
+    const fill = st.fill || '#ffffff';
+    const stroke = st.stroke || '#334155';
+    const color = st.color || '#0f172a';
+    const sw = st.strokeWidth || 1.75;
+    const dash = st.dashed ? ' stroke-dasharray="5 4"' : '';
+    const fontSize = st.fontSize || 13;
+    const shape = String(st.shape || 'rounded').toLowerCase();
+    const x = p.x, y = p.y, w = p.width, h = p.height;
+
+    parts.push(`<g class="node" data-element-id="${esc(n.id)}" filter="url(#node-shadow)" style="cursor:pointer;">`);
+    if (shape === 'box' || shape === 'rect' || shape === 'rectangle') {
+      parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" ry="2" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+    } else if (shape === 'pill' || shape === 'stadium') {
+      parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" ry="${h / 2}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+    } else if (shape === 'diamond') {
+      parts.push(`<polygon points="${x + w / 2},${y} ${x + w},${y + h / 2} ${x + w / 2},${y + h} ${x},${y + h / 2}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+    } else if (shape === 'hexagon') {
+      const dx = Math.min(20, w * 0.16);
+      parts.push(`<polygon points="${x + dx},${y} ${x + w - dx},${y} ${x + w},${y + h / 2} ${x + w - dx},${y + h} ${x + dx},${y + h} ${x},${y + h / 2}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+    } else if (shape === 'cylinder' || shape === 'database') {
+      const ry = 9, rx = w / 2;
+      parts.push(`<path d="M ${x} ${y + ry} L ${x} ${y + h - ry} A ${rx} ${ry} 0 0 0 ${x + w} ${y + h - ry} L ${x + w} ${y + ry} Z" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+      parts.push(`<ellipse cx="${x + rx}" cy="${y + ry}" rx="${rx}" ry="${ry}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"/>`);
+    } else if (shape === 'person' || shape === 'actor') {
+      const hr = 11, by = y + hr * 2 + 4, bh = Math.max(24, h - hr * 2 - 4);
+      parts.push(`<rect x="${x}" y="${by}" width="${w}" height="${bh}" rx="14" ry="14" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+      parts.push(`<circle cx="${x + w / 2}" cy="${y + hr + 2}" r="${hr}" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"/>`);
+    } else {
+      parts.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" ry="10" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
+    }
+
+    const lines = String(n.label || n.name || n.id).split(/\r?\n/);
+    const step = fontSize + 4;
+    const iconHtml = st.icon ? renderIcon(st.icon) : '';
+    const iconH = iconHtml ? 24 : 0;
+    const textBlockH = lines.length * step + (n.sublabel ? 14 : 0);
+    const totalH = iconH + textBlockH;
+    let centerY = y + h / 2;
+    if (shape === 'person' || shape === 'actor') {
+      centerY = y + 26 + Math.max(24, h - 26) / 2;
+    } else if (shape === 'cylinder' || shape === 'database') {
+      centerY = y + h / 2 + 5;
+    }
+    const topY = centerY - totalH / 2;
+    if (iconHtml) {
+      parts.push(`<foreignObject x="${x + 8}" y="${topY}" width="${Math.max(24, w - 16)}" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="grr-svg-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
+    }
+    const sy = topY + iconH + fontSize;
+    lines.forEach((line, idx) => {
+      parts.push(`<text x="${x + w / 2}" y="${sy + idx * step}" text-anchor="middle" font-size="${fontSize}" font-weight="600" fill="${esc(color)}">${esc(line)}</text>`);
+    });
+    if (n.sublabel) {
+      parts.push(`<text x="${x + w / 2}" y="${sy + lines.length * step + 2}" text-anchor="middle" font-size="10" font-weight="500" opacity="0.72" fill="${esc(color)}">[${esc(n.sublabel)}]</text>`);
+    }
+    if (st.badge) {
+      const bw = Math.max(24, String(st.badge).length * 6.5 + 12);
+      parts.push(`<rect x="${x + w - bw - 6}" y="${y - 9}" width="${bw}" height="18" rx="9" ry="9" fill="${esc(stroke)}"/>`);
+      parts.push(`<text x="${x + w - bw / 2 - 6}" y="${y + 3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">${esc(st.badge)}</text>`);
+    }
+    parts.push('</g>');
+  }
+  parts.push('</g></svg>');
+
+  containerEl.innerHTML = parts.join('');
+}
+,
+    "model": (containerEl, viewData, helpers) => {
+  containerEl.dataset.mode = 'document';
+  const esc = helpers.escapeHtml;
+  const renderIcon = helpers.renderIconHtml || (() => '');
+  const nodes = viewData.nodes || [];
+  const edges = viewData.edges || [];
+
+  const nodeById = {};
+  const kindIconByKind = {};
+  const kindCounts = {};
+  for (const n of nodes) {
+    nodeById[n.id] = n;
+    kindCounts[n.kind] = (kindCounts[n.kind] || 0) + 1;
+    if (!kindIconByKind[n.kind] && n.style && n.style.icon) {
+      kindIconByKind[n.kind] = n.style.icon;
+    }
+  }
+  const relCounts = {};
+  for (const e of edges) {
+    relCounts[e.kind] = (relCounts[e.kind] || 0) + 1;
+  }
+
+  const renderNodeIconBadge = (style) => {
+    const iconHtml = style && style.icon ? renderIcon(style.icon) : '';
+    if (!iconHtml) return '';
+    const fill = style.fill || '#f8fafc';
+    const stroke = style.stroke || '#cbd5e1';
+    const color = style.color || '#0f172a';
+    return `<span class="model-icon-badge" style="background:${esc(fill)};border-color:${esc(stroke)};color:${esc(color)};">${iconHtml}</span>`;
+  };
+
+  const renderEndpoint = (elementId) => {
+    const node = nodeById[elementId];
+    const iconHtml = node && node.style && node.style.icon ? renderIcon(node.style.icon) : '';
+    if (!iconHtml) {
+      return `<span class="mono">${esc(elementId)}</span>`;
+    }
+    const color = (node.style && (node.style.stroke || node.style.color)) || '#475569';
+    return `<span class="model-endpoint"><span class="model-endpoint-icon" style="color:${esc(color)};">${iconHtml}</span><span class="mono">${esc(elementId)}</span></span>`;
+  };
+
+  const statsPills = [
+    `<span class="stat-pill"><strong>${nodes.length}</strong> elements</span>`,
+    `<span class="stat-pill"><strong>${edges.length}</strong> relationships</span>`,
+    ...Object.entries(kindCounts).map(([k, c]) => {
+      const iconHtml = kindIconByKind[k] ? renderIcon(kindIconByKind[k]) : '';
+      return `<span class="stat-pill">${iconHtml}${esc(k)}: <strong>${c}</strong></span>`;
+    }),
+    ...Object.entries(relCounts).map(([k, c]) => `<span class="stat-pill">${esc(k)}: <strong>${c}</strong></span>`)
+  ].join('');
+
+  const fmtProps = (props) => {
+    const entries = Object.entries(props || {});
+    return entries.length
+      ? entries.map(([k, v]) => `<div><span class="mono">${esc(k)}</span>=${esc(String(v))}</div>`).join('')
+      : '<span style="color:#94a3b8">—</span>';
+  };
+  const fmtTags = (tags) => (tags && tags.length)
+    ? tags.map(t => `<span class="tag-pill">${esc(t)}</span>`).join('')
+    : '<span style="color:#94a3b8">—</span>';
+
+  const nodeRows = nodes.map(n => {
+    const indent = (n.depth || 0) * 18;
+    const prefix = (n.depth || 0) > 0 ? '<span style="color:#94a3b8;margin-right:2px;">&#8627;</span>' : '';
+    return `<tr class="clickable-row" data-element-id="${esc(n.id)}">
+      <td class="mono">${esc(n.id)}</td>
+      <td><div class="model-name-cell" style="padding-left:${indent}px;">${prefix}${renderNodeIconBadge(n.style)}<strong>${esc(n.name)}</strong></div></td>
+      <td><span class="kind-pill">${esc(n.kind)}</span></td>
+      <td class="mono">${n.parentNodeId ? esc(n.parentNodeId) : '<span style="color:#94a3b8">—</span>'}</td>
+      <td>${fmtTags(n.tags)}</td>
+      <td>${fmtProps(n.props)}</td>
+      <td>${n.description ? esc(n.description) : '<span style="color:#94a3b8">—</span>'}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="color:#64748b;">No elements in this view.</td></tr>';
+
+  const edgeRows = edges.map(e => {
+    const dir = e.directed ? '&rarr;' : '&mdash;';
+    const impliedBadge = e.implied ? '<span class="tag-pill">implied</span>' : '<span style="color:#94a3b8">direct</span>';
+    return `<tr>
+      <td class="mono">${esc(e.id)}</td>
+      <td>${renderEndpoint(e.sourceId)}</td>
+      <td><span class="kind-pill">${esc(e.kind)}</span> ${dir}</td>
+      <td>${renderEndpoint(e.targetId)}</td>
+      <td>${e.label ? esc(e.label) : '<span style="color:#94a3b8">—</span>'}</td>
+      <td>${impliedBadge}</td>
+      <td>${fmtTags(e.tags)}</td>
+      <td>${fmtProps(e.props)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="color:#64748b;">No relationships in this view.</td></tr>';
+
+  const rawJson = JSON.stringify(viewData, null, 2);
+
+  containerEl.innerHTML = `
+    <div class="model-doc">
+      <div class="model-header">
+        <h1>${esc(viewData.title || viewData.key)}</h1>
+        ${viewData.description ? `<p class="model-desc">${esc(viewData.description)}</p>` : ''}
+        <div class="model-stats">${statsPills}</div>
+      </div>
+      <div class="model-tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="tables">Structured Tables</button>
+          <button class="tab-btn" data-tab="json">Raw JSON</button>
+        </div>
+        <button class="tab-btn" id="copyModelJsonBtn" style="display:none;">Copy JSON</button>
+      </div>
+      <div id="modelTablesPane">
+        <div class="model-section">
+          <h2>Elements (${nodes.length})</h2>
+          <div class="model-table-wrap">
+            <table class="model-table">
+              <thead><tr><th>ID</th><th>Name / Hierarchy</th><th>Kind</th><th>Parent</th><th>Tags</th><th>Properties</th><th>Description</th></tr></thead>
+              <tbody>${nodeRows}</tbody>
+            </table>
+          </div>
+        </div>
+        <div class="model-section">
+          <h2>Relationships (${edges.length})</h2>
+          <div class="model-table-wrap">
+            <table class="model-table">
+              <thead><tr><th>ID</th><th>Source</th><th>Kind</th><th>Target</th><th>Label</th><th>Origin</th><th>Tags</th><th>Properties</th></tr></thead>
+              <tbody>${edgeRows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div id="modelJsonPane" style="display:none;">
+        <pre class="model-json-wrap"><code>${esc(rawJson)}</code></pre>
+      </div>
+    </div>
+  `;
+
+  const tablesPane = containerEl.querySelector('#modelTablesPane');
+  const jsonPane = containerEl.querySelector('#modelJsonPane');
+  const copyBtn = containerEl.querySelector('#copyModelJsonBtn');
+  containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isJson = btn.dataset.tab === 'json';
+      containerEl.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      tablesPane.style.display = isJson ? 'none' : 'block';
+      jsonPane.style.display = isJson ? 'block' : 'none';
+      copyBtn.style.display = isJson ? 'inline-block' : 'none';
+    });
+  });
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(rawJson);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy JSON'; }, 1500);
+    } catch (_) {
+      copyBtn.textContent = 'Select & Ctrl+C';
+    }
+  });
+}
+
+  };
+  let currentKey = "landscape";
+  let flowMode = 'off';
+  let hasStyledAnimated = false;
+  let scale = 1, tx = 20, ty = 20, dragging = false, startX = 0, startY = 0;
+
+  const stage = document.getElementById('stage');
+  const mount = document.getElementById('canvasMount');
+  const inspector = document.getElementById('inspector');
+  const searchBox = document.getElementById('searchBox');
+  const flowAnimBtn = document.getElementById('flowAnimBtn');
+  const canvasButtons = [
+    flowAnimBtn,
+    document.getElementById('zoomInBtn'),
+    document.getElementById('zoomOutBtn'),
+    document.getElementById('fitBtn'),
+    document.getElementById('exportSvgBtn')
+  ];
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderIconHtml(icon) {
+    if (!icon) return '';
+    const raw = String(icon).trim();
+    if (!raw) return '';
+    const materialMatch = raw.match(/^(?:material|material-symbols):([a-z0-9_]+)$/i);
+    if (materialMatch) {
+      return `<span class="material-symbols-outlined grr-icon" aria-hidden="true">${esc(materialMatch[1])}</span>`;
+    }
+    if (/^fa-[a-z0-9-]+$/i.test(raw)) {
+      return `<i class="fa-solid ${esc(raw)} grr-icon" aria-hidden="true"></i>`;
+    }
+    if (/^[a-z][a-z0-9_-]*(\s+[a-z][a-z0-9_-]*)+$/i.test(raw) || /^(?:fa|fas|far|fab|fal|fad|bi|ri|ti|mdi|devicon|lucide)-[a-z0-9_-]+$/i.test(raw)) {
+      return `<i class="${esc(raw)} grr-icon" aria-hidden="true"></i>`;
+    }
+    return `<span class="grr-icon grr-icon-glyph" aria-hidden="true">${esc(raw)}</span>`;
+  }
+
+  function isDocumentMode() {
+    return mount.dataset.mode === 'document';
+  }
+
+  function applyTransform() {
+    if (isDocumentMode()) {
+      mount.style.transform = 'none';
+      return;
+    }
+    mount.style.transformOrigin = '0 0';
+    mount.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+  }
+
+  function fitToStage() {
+    if (isDocumentMode()) {
+      mount.style.transform = 'none';
+      return;
+    }
+    const svg = mount.querySelector('svg');
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    if (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width > 0) {
+      const vb = svg.viewBox.baseVal;
+      scale = Math.min(1.25, Math.min((sw - 40) / vb.width, (sh - 40) / vb.height));
+      tx = Math.max(16, (sw - vb.width * scale) / 2);
+      ty = Math.max(16, (sh - vb.height * scale) / 2);
+    } else {
+      scale = 1; tx = 16; ty = 16;
+    }
+    applyTransform();
+  }
+
+  function applyEdgeAnimation() {
+    mount.querySelectorAll('.edge-group').forEach(g => {
+      const shouldAnimate = flowMode === 'all' || (flowMode === 'styled' && g.dataset.styledAnimated === 'true');
+      g.classList.toggle('is-animated', shouldAnimate);
+    });
+    const labelMap = { off: 'Flow: Off', styled: 'Flow: Styled', all: 'Flow: All' };
+    flowAnimBtn.textContent = labelMap[flowMode] || 'Flow: Off';
+    flowAnimBtn.classList.toggle('btn-active', flowMode !== 'off');
+  }
+
+  function inspectElement(id) {
+    const vd = VIEW_DATA[currentKey];
+    const node = vd && vd.nodes.find(n => n.id === id);
+    if (!node) return;
+    mount.querySelectorAll('.selected-node').forEach(el => el.classList.remove('selected-node'));
+    const target = mount.querySelector(`[data-element-id="${CSS.escape(id)}"]`);
+    if (target) target.classList.add('selected-node');
+
+    const tagsHtml = (node.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '<span style="color:var(--muted)">none</span>';
+    const propsEntries = Object.entries(node.props || {});
+    const propsHtml = propsEntries.length
+      ? propsEntries.map(([k,v]) => `<div><code>${esc(k)}</code>: ${esc(String(v))}</div>`).join('')
+      : '<span style="color:var(--muted)">none</span>';
+    const rels = (vd.edges || []).filter(e => e.sourceId === id || e.targetId === id);
+    const relsHtml = rels.length
+      ? rels.map(e => `<div class="rel-item"><strong>${esc(e.sourceId)}</strong> &rarr; <strong>${esc(e.targetId)}</strong><br/><span style="color:var(--muted)">[${esc(e.kind)}] ${esc(e.label || '')}</span></div>`).join('')
+      : '<span style="color:var(--muted)">none in this view</span>';
+
+    const st = node.style || {};
+    const iconHtml = st.icon ? renderIconHtml(st.icon) : '';
+    const inspectorIconHtml = iconHtml
+      ? `<span class="inspector-icon-badge" style="background:${esc(st.fill || '#334155')};border-color:${esc(st.stroke || '#475569')};color:${esc(st.color || '#f8fafc')};">${iconHtml}</span>`
+      : '';
+
+    inspector.innerHTML = `
+      <div class="section-title">Element</div>
+      <div class="kv"><div class="kv-label">Name</div><div class="inspector-name-row">${inspectorIconHtml}<div style="font-weight:700;font-size:15px;">${esc(node.name)}</div></div></div>
+      <div class="kv"><div class="kv-label">ID / Kind</div><div><code>${esc(node.id)}</code> &middot; <span class="tag">${esc(node.kind)}</span></div></div>
+      ${st.icon ? `<div class="kv"><div class="kv-label">Icon</div><div><code>${esc(st.icon)}</code></div></div>` : ''}
+      ${node.description ? `<div class="kv"><div class="kv-label">Description</div><div>${esc(node.description)}</div></div>` : ''}
+      <div class="kv"><div class="kv-label">Tags</div><div>${tagsHtml}</div></div>
+      <div class="kv"><div class="kv-label">Properties</div><div>${propsHtml}</div></div>
+      <div class="kv"><div class="kv-label">Visible Relationships (${rels.length})</div>${relsHtml}</div>
+    `;
+  }
+
+  function applySearch() {
+    const q = searchBox.value.trim().toLowerCase();
+    const vd = VIEW_DATA[currentKey];
+    if (!vd) return;
+    const byId = {};
+    for (const n of vd.nodes) byId[n.id] = n;
+    mount.querySelectorAll('[data-element-id]').forEach(el => {
+      const id = el.getAttribute('data-element-id');
+      const node = byId[id];
+      if (!q || !node) {
+        el.classList.remove('dimmed');
+        return;
+      }
+      const hay = [node.id, node.name, node.kind, node.description, ...(node.tags || [])].join(' ').toLowerCase();
+      el.classList.toggle('dimmed', !hay.includes(q));
+    });
+  }
+
+  async function switchView(key) {
+    currentKey = key;
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.viewKey === key));
+    const vd = VIEW_DATA[key];
+    if (!vd) return;
+    mount.dataset.mode = 'canvas';
+    mount.innerHTML = '<div class="viewer-message">Rendering diagram...</div>';
+    inspector.innerHTML = `<div class="section-title">View</div>
+      <div class="kv"><div class="kv-label">Title</div><div>${esc(vd.title)}</div></div>
+      <div class="kv"><div class="kv-label">Viewer</div><div><code>${esc(vd.viewer)}</code></div></div>
+      ${vd.description ? `<div class="kv"><div class="kv-label">Description</div><div>${esc(vd.description)}</div></div>` : ''}
+      <p style="color:var(--muted);">Click any element to inspect details.</p>`;
+
+    const viewerFn = VIEWERS[(vd.viewer || 'elk').toLowerCase()];
+    if (!viewerFn) {
+      mount.innerHTML = `<div class="viewer-message viewer-error">No viewer registered for '${esc(vd.viewer)}'</div>`;
+      return;
+    }
+    try {
+      await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
+    } catch (err) {
+      mount.innerHTML = `<div class="viewer-message viewer-error">Viewer error: ${esc(err && err.message ? err.message : String(err))}</div>`;
+    }
+
+    const docMode = isDocumentMode();
+    stage.classList.toggle('document-mode', docMode);
+    canvasButtons.forEach(btn => { btn.style.display = docMode ? 'none' : ''; });
+    if (docMode) stage.scrollTop = 0;
+
+    hasStyledAnimated = (vd.edges || []).some(e => e.style && e.style.animated === true);
+    flowMode = vd.animateEdges ? 'all' : (hasStyledAnimated ? 'styled' : 'off');
+    applyEdgeAnimation();
+    applySearch();
+    fitToStage();
+  }
+
+  flowAnimBtn.addEventListener('click', () => {
+    if (hasStyledAnimated) {
+      const next = { styled: 'all', all: 'off', off: 'styled' };
+      flowMode = next[flowMode] || 'styled';
+    } else {
+      flowMode = flowMode === 'all' ? 'off' : 'all';
+    }
+    applyEdgeAnimation();
+  });
+
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.viewKey));
+  });
+  stage.addEventListener('click', e => {
+    const target = e.target.closest('[data-element-id]');
+    if (target) inspectElement(target.getAttribute('data-element-id'));
+  });
+  stage.addEventListener('mousedown', e => {
+    if (isDocumentMode() || e.target.closest('[data-element-id]')) return;
+    dragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
+    stage.classList.add('dragging');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    tx = e.clientX - startX; ty = e.clientY - startY; applyTransform();
+  });
+  window.addEventListener('mouseup', () => { dragging = false; stage.classList.remove('dragging'); });
+  stage.addEventListener('wheel', e => {
+    if (isDocumentMode()) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.9;
+    scale = Math.max(0.2, Math.min(4.0, scale * factor));
+    applyTransform();
+  }, { passive: false });
+  document.getElementById('zoomInBtn').addEventListener('click', () => { scale = Math.min(4.0, scale * 1.2); applyTransform(); });
+  document.getElementById('zoomOutBtn').addEventListener('click', () => { scale = Math.max(0.2, scale / 1.2); applyTransform(); });
+  document.getElementById('fitBtn').addEventListener('click', fitToStage);
+  document.getElementById('exportSvgBtn').addEventListener('click', () => {
+    const svg = mount.querySelector('svg');
+    if (!svg) return;
+    const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (currentKey || 'diagram') + '.svg';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+  searchBox.addEventListener('input', applySearch);
+
+  if (currentKey) switchView(currentKey);
+})();
+</script>
+</body>
+</html>

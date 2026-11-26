@@ -2,6 +2,12 @@
 
 An extensible, Structurizr-inspired hierarchical graph modeling &amp; HTML/CSS/JS visualization engine implemented in **pure Java 25**, paired with a keyword-free **ANTLR4 `.grr` DSL**, a standalone **CLI**, and a compiler-backed **Language Server Protocol (LSP)** server.
 
+## Live Interactive Previews
+
+- [Examples Index](https://thestacktracewhisperer.github.io/Veritas/)
+- [Acme Commerce Platform (4 views)](https://thestacktracewhisperer.github.io/Veritas/commerce.html)
+- [Orders Control &amp; Data Flow (3 views)](https://thestacktracewhisperer.github.io/Veritas/orders-flow.html)
+
 ## Architecture
 
 Multi-module Java 25 Maven reactor:
@@ -35,7 +41,13 @@ java -jar grrrrreat-cli/target/grrrrreat-cli-0.1.0-SNAPSHOT.jar validate \
   examples/orders-flow/orders.grr
 ```
 
-Render interactive multi-view HTML (open the generated file in any browser):
+Render all examples into `docs/` (for GitHub Pages and local browsing):
+
+```bash
+./render-examples.sh
+```
+
+Or render an individual interactive multi-view HTML file (open the generated file in any browser):
 
 ```bash
 java -jar grrrrreat-cli/target/grrrrreat-cli-0.1.0-SNAPSHOT.jar render \

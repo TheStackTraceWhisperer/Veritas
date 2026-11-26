@@ -3,9 +3,28 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cli_jar="${repo_root}/grrrrreat-cli/target/grrrrreat-cli-0.1.0-SNAPSHOT.jar"
-output_dir="${repo_root}/demo-out"
+output_dir="${repo_root}/docs"
+force_build=false
 
-if [[ "${1:-}" == "--build" || ! -f "${cli_jar}" ]]; then
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --build)
+      force_build=true
+      shift
+      ;;
+    --out)
+      output_dir="$2"
+      shift 2
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      echo "Usage: $0 [--build] [--out <dir>]" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [[ "${force_build}" == true || ! -f "${cli_jar}" ]]; then
   echo "Building grrrrreat-cli..."
   mvn -f "${repo_root}/pom.xml" -q -pl grrrrreat-cli -am package -DskipTests
 fi
