@@ -474,8 +474,7 @@
     const node = vd && vd.nodes.find(n => n.id === id);
     if (!node) return;
     mount.querySelectorAll('.selected-node').forEach(el => el.classList.remove('selected-node'));
-    const target = mount.querySelector(`[data-element-id="${CSS.escape(id)}"]`);
-    if (target) target.classList.add('selected-node');
+    mount.querySelectorAll(`[data-element-id="${CSS.escape(id)}"]`).forEach(el => el.classList.add('selected-node'));
 
     const tagsHtml = (node.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '<span style="color:var(--muted)">none</span>';
     const propsEntries = Object.entries(node.props || {});
