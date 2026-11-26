@@ -10,6 +10,51 @@
   height: 100%;
   display: block;
 }
+.force3d-labels-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+.force3d-wrap.labels-hidden .force3d-labels-layer {
+  display: none;
+}
+.force3d-billboard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  color: #f8fafc;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+.force3d-billboard:hover {
+  border-color: #38bdf8;
+}
+.force3d-billboard.is-selected {
+  border-color: #38bdf8;
+  background: rgba(2, 132, 199, 0.34);
+}
+.force3d-billboard.is-dimmed {
+  opacity: 0.16 !important;
+}
+.force3d-billboard-kind {
+  font-size: 9.5px;
+  color: #94a3b8;
+  font-weight: 500;
+}
 .force3d-legend {
   position: absolute;
   left: 12px;

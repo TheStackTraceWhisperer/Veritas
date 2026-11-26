@@ -252,7 +252,7 @@ views "Layout & Viewer Showcase Views" {
     }
 
     view elk-rectpacking "ELK · Compact Rectpacking" {
-        description = "Dense rectangle packing maximizing screen density for large node inventories"
+        description = "Dense edge-free capability map grid maximizing screen density for large node inventories"
         algorithm = "rectpacking"
         nodeSpacing = 28
         include *
@@ -273,7 +273,7 @@ views "Layout & Viewer Showcase Views" {
     }
 
     view webgl-3d "3D Force · Stratified Z-Planes" {
-        description = "WebGL 3D force graph with live Z-Axis layer slicing by Tier, Region, Kind, or Depth"
+        description = "WebGL 3D force graph with clickable billboard labels and Z-Axis layer slicing by Tier, Region, Kind, or Depth"
         viewer = force3d
         stratifyBy = "prop:tier"
         animateEdges = true

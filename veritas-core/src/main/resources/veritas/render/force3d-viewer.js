@@ -12,6 +12,7 @@ async (containerEl, viewData, helpers) => {
   }
 
   const esc = helpers.escapeHtml;
+  const renderIcon = helpers.renderIconHtml || (() => '');
   const extensions = viewData.extensions || {};
   const nodeById = {};
   const childCount = {};
@@ -56,9 +57,11 @@ async (containerEl, viewData, helpers) => {
             ${dimensions.map(d => `<option value="${esc(d.value)}"${d.value === initialDim ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}
           </select>
         </label>
+        <button type="button" class="veritas-hud-btn is-active" id="f3dLabelsBtn">Labels: On</button>
         <button type="button" class="veritas-hud-btn" id="f3dFitBtn">Re-center</button>
         <span class="veritas-hud-hint">Drag orbit · Scroll zoom · Click node to fly</span>
       </div>
+      <div class="force3d-labels-layer" id="f3dLabelsLayer"></div>
       <div class="force3d-canvas" id="f3dCanvasHost"></div>
       <div class="force3d-legend" id="f3dLegend"></div>
     </div>
@@ -66,7 +69,9 @@ async (containerEl, viewData, helpers) => {
 
   const wrapEl = containerEl.querySelector('.force3d-wrap');
   const hostEl = containerEl.querySelector('#f3dCanvasHost');
+  const labelsLayer = containerEl.querySelector('#f3dLabelsLayer');
   const dimSelect = containerEl.querySelector('#f3dDimSelect');
+  const labelsBtn = containerEl.querySelector('#f3dLabelsBtn');
   const fitBtn = containerEl.querySelector('#f3dFitBtn');
   const legendEl = containerEl.querySelector('#f3dLegend');
 
@@ -74,6 +79,8 @@ async (containerEl, viewData, helpers) => {
   let activeDim = initialDim;
   let searchQuery = '';
   let flowMode = 'off';
+  let labelsVisible = true;
+  let selectedNodeId = null;
 
   function planeKey(n, dim) {
     if (dim === 'none') return null;
@@ -124,6 +131,19 @@ async (containerEl, viewData, helpers) => {
     return (n.planeKey && planeColorMap[n.planeKey]) ? planeColorMap[n.planeKey].color : '#38bdf8';
   }
 
+  function focusNode(node) {
+    if (!node) return;
+    selectedNodeId = node.id;
+    helpers.selectElement(node.id);
+    const dist = 120;
+    const distRatio = 1 + dist / (Math.hypot(node.x || 1, node.y || 1, node.z || 1) || 1);
+    graph.cameraPosition(
+      { x: (node.x || 0) * distRatio, y: (node.y || 0) * distRatio, z: (node.z || 0) * distRatio },
+      node,
+      700
+    );
+  }
+
   const graph = ForceGraph3D()(hostEl)
     .width(wrapEl.clientWidth || 860)
     .height(wrapEl.clientHeight || 580)
@@ -141,19 +161,65 @@ async (containerEl, viewData, helpers) => {
     .linkDirectionalParticles(l => (flowMode === 'all' || (flowMode === 'styled' && l.st && l.st.animated)) ? 3 : 0)
     .linkDirectionalParticleSpeed(0.006)
     .linkDirectionalParticleWidth(2.4)
-    .onNodeClick(node => {
-      helpers.selectElement(node.id);
-      const dist = 120;
-      const distRatio = 1 + dist / (Math.hypot(node.x || 1, node.y || 1, node.z || 1) || 1);
-      graph.cameraPosition(
-        { x: (node.x || 0) * distRatio, y: (node.y || 0) * distRatio, z: (node.z || 0) * distRatio },
-        node,
-        700
-      );
-    });
+    .onNodeClick(focusNode);
 
   graph.d3Force('charge').strength(-260);
   setTimeout(() => graph.zoomToFit(450, 48), 250);
+
+  const billboardEls = new Map();
+  for (const n of graphNodes) {
+    const pill = document.createElement('div');
+    pill.className = 'force3d-billboard';
+    const iconHtml = n.st && n.st.icon ? renderIcon(n.st.icon) : '';
+    const iconColor = nodeColorFor(n);
+    const iconSpan = iconHtml ? `<span style="color:${esc(iconColor)};display:inline-flex;">${iconHtml}</span>` : '';
+    pill.innerHTML = `${iconSpan}<span>${esc(n.name)}</span><span class="force3d-billboard-kind">${esc(n.kind)}</span>`;
+    pill.addEventListener('click', evt => {
+      evt.stopPropagation();
+      focusNode(n);
+    });
+    labelsLayer.appendChild(pill);
+    billboardEls.set(n.id, pill);
+  }
+
+  let billboardRaf = null;
+  function syncBillboards() {
+    if (labelsVisible) {
+      const w = wrapEl.clientWidth || 860;
+      const h = wrapEl.clientHeight || 580;
+      const cam = typeof graph.camera === 'function' ? graph.camera() : null;
+      const camPos = cam && cam.position ? cam.position : null;
+      const matElems = cam && cam.matrixWorld ? cam.matrixWorld.elements : null;
+      for (const n of graphNodes) {
+        const pill = billboardEls.get(n.id);
+        if (!pill) continue;
+        const nx = n.x || 0, ny = n.y || 0, nz = n.z || 0;
+        let depth = 100;
+        if (camPos && matElems) {
+          depth = -((nx - camPos.x) * matElems[8] + (ny - camPos.y) * matElems[9] + (nz - camPos.z) * matElems[10]);
+        }
+        if (depth <= 1) {
+          pill.style.display = 'none';
+          continue;
+        }
+        const coords = graph.graph2ScreenCoords(nx, ny, nz);
+        if (!coords || !Number.isFinite(coords.x) || !Number.isFinite(coords.y)
+          || coords.x < -120 || coords.x > w + 120 || coords.y < -120 || coords.y > h + 120) {
+          pill.style.display = 'none';
+          continue;
+        }
+        pill.style.display = 'inline-flex';
+        pill.style.transform = `translate3d(${coords.x.toFixed(1)}px, ${(coords.y - 12).toFixed(1)}px, 0) translate(-50%, -100%)`;
+        pill.style.zIndex = String(Math.max(1, Math.min(9999, Math.round(5000 - depth))));
+        const dimmed = Boolean(searchQuery && !n.searchHay.includes(searchQuery));
+        pill.classList.toggle('is-dimmed', dimmed);
+        pill.classList.toggle('is-selected', selectedNodeId === n.id);
+        pill.style.opacity = dimmed ? '' : String(Math.max(0.42, Math.min(0.98, 1.15 - depth / 1600)));
+      }
+    }
+    billboardRaf = requestAnimationFrame(syncBillboards);
+  }
+  billboardRaf = requestAnimationFrame(syncBillboards);
 
   const resizeObserver = typeof ResizeObserver !== 'undefined'
     ? new ResizeObserver(() => {
@@ -167,6 +233,12 @@ async (containerEl, viewData, helpers) => {
     graph.nodeColor(nodeColorFor);
     graph.d3ReheatSimulation();
     setTimeout(() => graph.zoomToFit(450, 48), 300);
+  });
+  labelsBtn.addEventListener('click', () => {
+    labelsVisible = !labelsVisible;
+    wrapEl.classList.toggle('labels-hidden', !labelsVisible);
+    labelsBtn.classList.toggle('is-active', labelsVisible);
+    labelsBtn.textContent = labelsVisible ? 'Labels: On' : 'Labels: Off';
   });
   fitBtn.addEventListener('click', () => graph.zoomToFit(450, 48));
 
@@ -184,11 +256,13 @@ async (containerEl, viewData, helpers) => {
       flowMode = mode;
       graph.linkDirectionalParticles(l => (flowMode === 'all' || (flowMode === 'styled' && l.st && l.st.animated)) ? 3 : 0);
     },
+    selectElement: id => { selectedNodeId = id; },
     filter: q => {
       searchQuery = q || '';
       graph.nodeColor(nodeColorFor);
     },
     destroy: () => {
+      if (billboardRaf) cancelAnimationFrame(billboardRaf);
       if (resizeObserver) resizeObserver.disconnect();
       if (typeof graph._destructor === 'function') graph._destructor();
       else graph.pauseAnimation();

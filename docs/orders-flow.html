@@ -720,28 +720,47 @@
     return edge && edge.directed ? 'solid' : 'none';
   }
 
+  const visibleNodes = isHierarchical
+    ? roots
+    : nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
+  const visibleNodeSet = new Set(isHierarchical ? nodes.map(n => n.id) : visibleNodes.map(n => n.id));
+  const activeEdges = edges.filter(e => visibleNodeSet.has(e.sourceId) && visibleNodeSet.has(e.targetId));
+  const elkChildren = visibleNodes.map(n => isHierarchical ? toElkNode(n) : (() => {
+    const dims = measureLeaf(n);
+    return { id: n.id, width: dims.width, height: dims.height };
+  })());
+  const maxNodeW = Math.max(160, ...elkChildren.map(c => c.width || 160));
+  const drawEdges = algorithm !== 'rectpacking' && algorithm !== 'box';
+
   function buildLayoutOptions() {
     const pad = '[top=36,left=36,bottom=36,right=36]';
     if (algorithm === 'stress') {
       return {
         'elk.algorithm': 'stress',
-        'org.eclipse.elk.stress.desiredEdgeLength': String(Math.max(130, rankSpacing * 2)),
-        'elk.spacing.nodeNode': String(nodeSpacing),
+        'org.eclipse.elk.stress.desiredEdgeLength': String(Math.max(320, Math.round(maxNodeW + rankSpacing * 1.9))),
+        'org.eclipse.elk.stress.dimension': 'XY',
+        'elk.spacing.nodeNode': String(Math.max(75, nodeSpacing)),
         'elk.padding': pad
       };
     }
     if (algorithm === 'force') {
       return {
         'elk.algorithm': 'force',
-        'elk.spacing.nodeNode': String(Math.max(60, nodeSpacing)),
+        'org.eclipse.elk.force.model': 'FRUCHTERMAN_REINGOLD',
+        'org.eclipse.elk.force.iterations': '500',
+        'org.eclipse.elk.force.repulsion': '14.0',
+        'org.eclipse.elk.force.temperature': '0.002',
+        'elk.spacing.nodeNode': String(Math.max(100, Math.round(maxNodeW * 0.65))),
         'elk.padding': pad
       };
     }
     if (algorithm === 'radial') {
       return {
         'elk.algorithm': 'radial',
-        'elk.radial.radius': String(Math.max(150, rankSpacing * 2)),
-        'elk.spacing.nodeNode': String(nodeSpacing),
+        'org.eclipse.elk.radial.radius': String(Math.max(250, Math.round(maxNodeW + rankSpacing * 1.25))),
+        'org.eclipse.elk.radial.compaction.compactionStrategy': 'NONE',
+        'org.eclipse.elk.radial.wedgeCriteria': 'LEAF_NUMBER',
+        'elk.spacing.nodeNode': String(Math.max(70, nodeSpacing)),
         'elk.padding': pad
       };
     }
@@ -749,16 +768,21 @@
       return {
         'elk.algorithm': 'mrtree',
         'elk.direction': dir,
-        'elk.spacing.nodeNode': String(nodeSpacing),
+        'org.eclipse.elk.mrtree.edgeRoutingMode': 'AVOID_OVERLAP',
+        'elk.spacing.nodeNode': String(Math.max(64, nodeSpacing)),
         'elk.padding': pad
       };
     }
     if (algorithm === 'box' || algorithm === 'rectpacking') {
-      return {
+      const opts = {
         'elk.algorithm': algorithm,
-        'elk.spacing.nodeNode': String(nodeSpacing),
+        'elk.spacing.nodeNode': String(Math.max(24, nodeSpacing)),
         'elk.padding': pad
       };
+      if (algorithm === 'rectpacking') {
+        opts['org.eclipse.elk.rectpacking.targetAspectRatio'] = '1.6';
+      }
+      return opts;
     }
     return {
       'elk.algorithm': 'layered',
@@ -784,34 +808,64 @@
     });
   }
 
-  function toTreeEdges(edgeList) {
-    const visited = new Set();
-    const tree = [];
+  function buildSpanningTreeEdges(edgeList, nodeList) {
+    const out = new Map();
+    const indeg = new Map();
+    const deg = new Map();
+    for (const n of nodeList) {
+      out.set(n.id, []);
+      indeg.set(n.id, 0);
+      deg.set(n.id, 0);
+    }
     for (const e of edgeList) {
       if (e.sourceId === e.targetId) continue;
-      if (!visited.has(e.targetId)) {
-        visited.add(e.sourceId);
-        visited.add(e.targetId);
-        tree.push(e);
+      const rev = isReverseLayout(e);
+      const from = rev ? e.targetId : e.sourceId;
+      const to = rev ? e.sourceId : e.targetId;
+      if (!out.has(from) || !out.has(to)) continue;
+      out.get(from).push({ edge: e, from, to });
+      indeg.set(to, (indeg.get(to) || 0) + 1);
+      deg.set(from, (deg.get(from) || 0) + 1);
+      deg.set(to, (deg.get(to) || 0) + 1);
+    }
+
+    const visited = new Set();
+    const tree = [];
+    const queue = [];
+    for (const n of nodeList) {
+      if ((indeg.get(n.id) || 0) === 0) {
+        visited.add(n.id);
+        queue.push(n.id);
+      }
+    }
+    while (visited.size < nodeList.length) {
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        for (const step of (out.get(cur) || [])) {
+          if (!visited.has(step.to)) {
+            visited.add(step.to);
+            tree.push(step.edge);
+            queue.push(step.to);
+          }
+        }
+      }
+      if (visited.size < nodeList.length) {
+        const remaining = nodeList
+          .filter(n => !visited.has(n.id))
+          .sort((a, b) => (deg.get(b.id) || 0) - (deg.get(a.id) || 0));
+        if (remaining.length === 0) break;
+        const seed = remaining[0].id;
+        visited.add(seed);
+        queue.push(seed);
       }
     }
     return tree;
   }
 
-  const visibleNodes = isHierarchical
-    ? roots
-    : nodes.filter(n => !(n.cluster && (childrenByParent[n.id] || []).length > 0));
-  const visibleNodeSet = new Set(isHierarchical ? nodes.map(n => n.id) : visibleNodes.map(n => n.id));
-  const activeEdges = edges.filter(e => visibleNodeSet.has(e.sourceId) && visibleNodeSet.has(e.targetId));
-  const elkChildren = visibleNodes.map(n => isHierarchical ? toElkNode(n) : (() => {
-    const dims = measureLeaf(n);
-    return { id: n.id, width: dims.width, height: dims.height };
-  })());
-
   const elk = new ELK();
-  let elkEdgesInput = activeEdges;
-  if (algorithm === 'radial' || algorithm === 'mrtree') {
-    elkEdgesInput = toTreeEdges(activeEdges);
+  let elkEdgesInput = drawEdges ? activeEdges : [];
+  if (drawEdges && (algorithm === 'radial' || algorithm === 'mrtree')) {
+    elkEdgesInput = buildSpanningTreeEdges(activeEdges, visibleNodes);
   }
   const elkGraph = {
     id: 'root',
@@ -827,7 +881,7 @@
       id: 'root',
       layoutOptions: buildLayoutOptions(),
       children: elkChildren,
-      edges: toElkEdges(toTreeEdges(activeEdges))
+      edges: drawEdges ? toElkEdges(buildSpanningTreeEdges(activeEdges, visibleNodes)) : []
     });
   }
 
@@ -849,8 +903,65 @@
   }
   collectPositions(laidOut, 0, 0);
 
-  const svgW = Math.max(320, Math.ceil((laidOut.width || 600) + 20));
-  const svgH = Math.max(220, Math.ceil((laidOut.height || 400) + 20));
+  let adjustedPositions = false;
+  function resolveLeafOverlaps(leafIds, gap) {
+    for (let iter = 0; iter < 36; iter++) {
+      let moved = false;
+      for (let i = 0; i < leafIds.length; i++) {
+        for (let j = i + 1; j < leafIds.length; j++) {
+          const a = absPos[leafIds[i]], b = absPos[leafIds[j]];
+          if (!a || !b) continue;
+          const acx = a.x + a.width / 2, acy = a.y + a.height / 2;
+          const bcx = b.x + b.width / 2, bcy = b.y + b.height / 2;
+          const ox = (a.width + b.width) / 2 + gap - Math.abs(acx - bcx);
+          const oy = (a.height + b.height) / 2 + gap - Math.abs(acy - bcy);
+          if (ox > 0 && oy > 0) {
+            moved = true;
+            adjustedPositions = true;
+            if (ox < oy) {
+              const push = ox * 0.55 * (acx <= bcx ? 1 : -1);
+              a.x -= push; b.x += push;
+            } else {
+              const push = oy * 0.55 * (acy <= bcy ? 1 : -1);
+              a.y -= push; b.y += push;
+            }
+          }
+        }
+      }
+      if (!moved) break;
+    }
+    let minX = Infinity, minY = Infinity;
+    for (const id of leafIds) {
+      const p = absPos[id];
+      if (!p) continue;
+      if (p.x < minX) minX = p.x;
+      if (p.y < minY) minY = p.y;
+    }
+    if (Number.isFinite(minX) && (minX < 36 || minY < 36)) {
+      const sx = minX < 36 ? 36 - minX : 0;
+      const sy = minY < 36 ? 36 - minY : 0;
+      for (const id of leafIds) {
+        const p = absPos[id];
+        if (p) { p.x += sx; p.y += sy; }
+      }
+      adjustedPositions = true;
+    }
+  }
+
+  if (algorithm === 'force' || algorithm === 'stress' || algorithm === 'radial') {
+    resolveLeafOverlaps(visibleNodes.map(n => n.id), algorithm === 'force' ? 34 : 26);
+  }
+
+  let maxBoxRight = laidOut.width || 600;
+  let maxBoxBottom = laidOut.height || 400;
+  for (const id of Object.keys(absPos)) {
+    if (id === 'root') continue;
+    const p = absPos[id];
+    maxBoxRight = Math.max(maxBoxRight, p.x + p.width + 36);
+    maxBoxBottom = Math.max(maxBoxBottom, p.y + p.height + 36);
+  }
+  const svgW = Math.max(320, Math.ceil(maxBoxRight));
+  const svgH = Math.max(220, Math.ceil(maxBoxBottom));
   const canvas = viewData.canvas || {};
   const bg = canvas.background || '#ffffff';
   const font = canvas.font || 'Inter, system-ui, sans-serif';
@@ -949,7 +1060,7 @@
   const laidOutEdgeById = {};
   for (const ee of (laidOut.edges || [])) laidOutEdgeById[ee.id] = ee;
 
-  for (const e of activeEdges) {
+  for (const e of (drawEdges ? activeEdges : [])) {
     const ee = laidOutEdgeById[e.id];
     const st = e.style || {};
     const stroke = st.stroke || (e.implied ? '#94a3b8' : '#64748b');
@@ -962,7 +1073,7 @@
     const mid = arrowKind !== 'none' ? markerIds.get(stroke + '|' + arrowKind) : null;
     const off = (ee && absPos[ee.container || 'root']) || { x: 0, y: 0 };
 
-    let sections = (ee && ee.sections && ee.sections.length > 0) ? ee.sections : null;
+    let sections = (!adjustedPositions && ee && ee.sections && ee.sections.length > 0) ? ee.sections : null;
     if (!sections) {
       const sb = absPos[e.sourceId];
       const tb = absPos[e.targetId];
@@ -976,21 +1087,22 @@
     for (const sec of sections) {
       const rawPts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint];
       const pts = reverseLayout ? [...rawPts].reverse() : rawPts;
-      const d = buildPathD(pts, off);
+      const d = buildPathD(pts, adjustedPositions ? { x: 0, y: 0 } : off);
       parts.push(`<path class="edge-base-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${sw}"${dashed ? ' stroke-dasharray="6 4"' : ''}${mid ? ` marker-end="url(#${mid})"` : ''}/>`);
       parts.push(`<path class="edge-flow-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${(sw + 0.6).toFixed(2)}" stroke-linecap="round"/>`);
     }
 
     if (e.label) {
       let lx = 0, ly = 0;
-      const lbl = (ee && ee.labels && ee.labels[0]) || null;
+      const lbl = (!adjustedPositions && ee && ee.labels && ee.labels[0]) || null;
       if (lbl && lbl.x != null && lbl.y != null) {
         lx = lbl.x + off.x + (lbl.width || 0) / 2;
         ly = lbl.y + off.y + (lbl.height || 0) / 2;
       } else {
         const s = sections[0];
-        lx = (s.startPoint.x + s.endPoint.x) / 2 + off.x;
-        ly = (s.startPoint.y + s.endPoint.y) / 2 + off.y;
+        const useOff = adjustedPositions ? { x: 0, y: 0 } : off;
+        lx = (s.startPoint.x + s.endPoint.x) / 2 + useOff.x;
+        ly = (s.startPoint.y + s.endPoint.y) / 2 + useOff.y;
       }
       const lw = Math.max(40, e.label.length * 6.8 + 14);
       parts.push(`<rect x="${lx - lw / 2}" y="${ly - 10}" width="${lw}" height="20" rx="5" ry="5" fill="#ffffff" fill-opacity="0.93" stroke="#cbd5e1" stroke-width="0.8"/>`);
