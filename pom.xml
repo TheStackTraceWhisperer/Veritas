@@ -4,19 +4,19 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>dev.grrrrreat</groupId>
-    <artifactId>grrrrreat</artifactId>
+    <groupId>dev.veritas</groupId>
+    <artifactId>veritas</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>grrrrreat</name>
-    <description>Multi-module Maven reactor for the grrrrreat extensible graph modeling, DSL, LSP, and HTML visualization engine</description>
+    <name>veritas</name>
+    <description>Multi-module Maven reactor for the veritas extensible graph modeling, DSL, LSP, and HTML visualization engine</description>
 
     <modules>
-        <module>grrrrreat-core</module>
-        <module>grrrrreat-dsl-antlr</module>
-        <module>grrrrreat-lsp</module>
-        <module>grrrrreat-cli</module>
+        <module>veritas-core</module>
+        <module>veritas-dsl-antlr</module>
+        <module>veritas-lsp</module>
+        <module>veritas-cli</module>
     </modules>
 
     <properties>
@@ -56,23 +56,23 @@
             </dependency>
 
             <dependency>
-                <groupId>dev.grrrrreat</groupId>
-                <artifactId>grrrrreat-core</artifactId>
+                <groupId>dev.veritas</groupId>
+                <artifactId>veritas-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>dev.grrrrreat</groupId>
-                <artifactId>grrrrreat-dsl-antlr</artifactId>
+                <groupId>dev.veritas</groupId>
+                <artifactId>veritas-dsl-antlr</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>dev.grrrrreat</groupId>
-                <artifactId>grrrrreat-lsp</artifactId>
+                <groupId>dev.veritas</groupId>
+                <artifactId>veritas-lsp</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>dev.grrrrreat</groupId>
-                <artifactId>grrrrreat-cli</artifactId>
+                <groupId>dev.veritas</groupId>
+                <artifactId>veritas-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

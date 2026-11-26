@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cli_jar="${repo_root}/grrrrreat-cli/target/grrrrreat-cli-0.1.0-SNAPSHOT.jar"
+cli_jar="${repo_root}/veritas-cli/target/veritas-cli-0.1.0-SNAPSHOT.jar"
 output_dir="${repo_root}/docs"
 force_build=false
 
@@ -25,20 +25,20 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ "${force_build}" == true || ! -f "${cli_jar}" ]]; then
-  echo "Building grrrrreat-cli..."
-  mvn -f "${repo_root}/pom.xml" -q -pl grrrrreat-cli -am package -DskipTests
+  echo "Building veritas-cli..."
+  mvn -f "${repo_root}/pom.xml" -q -pl veritas-cli -am package -DskipTests
 fi
 
 mkdir -p "${output_dir}"
 
 java -jar "${cli_jar}" validate \
-  "${repo_root}/examples/commerce/views.grr" \
-  "${repo_root}/examples/orders-flow/orders.grr"
+  "${repo_root}/examples/commerce/views.vrt" \
+  "${repo_root}/examples/orders-flow/orders.vrt"
 
 java -jar "${cli_jar}" render \
-  "${repo_root}/examples/commerce/views.grr" \
+  "${repo_root}/examples/commerce/views.vrt" \
   --out "${output_dir}/commerce.html"
 
 java -jar "${cli_jar}" render \
-  "${repo_root}/examples/orders-flow/orders.grr" \
+  "${repo_root}/examples/orders-flow/orders.vrt" \
   --out "${output_dir}/orders-flow.html"

@@ -1,0 +1,36 @@
+@keyframes veritas-edge-flow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+.edge-flow-line {
+  display: none;
+  pointer-events: none;
+  stroke-dasharray: 8 6;
+  animation: veritas-edge-flow 0.9s linear infinite;
+}
+.edge-group.is-animated .edge-flow-line {
+  display: inline;
+}
+.edge-group.is-animated .edge-base-line {
+  opacity: 0.35;
+}
+.veritas-svg-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  line-height: 1;
+  pointer-events: none;
+}
+.veritas-cluster-icon {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+}

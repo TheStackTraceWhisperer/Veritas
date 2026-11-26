@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Orders Control &amp; Data Flow — grrrrreat</title>
+<title>Orders Control &amp; Data Flow — Veritas</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/elkjs@0.13.0/lib/elk.bundled.js"></script>
   <style>
-@keyframes grrrrreat-edge-flow {
+@keyframes veritas-edge-flow {
   from { stroke-dashoffset: 28; }
   to { stroke-dashoffset: 0; }
 }
@@ -15,7 +15,7 @@
   display: none;
   pointer-events: none;
   stroke-dasharray: 8 6;
-  animation: grrrrreat-edge-flow 0.9s linear infinite;
+  animation: veritas-edge-flow 0.9s linear infinite;
 }
 .edge-group.is-animated .edge-flow-line {
   display: inline;
@@ -23,7 +23,7 @@
 .edge-group.is-animated .edge-base-line {
   opacity: 0.35;
 }
-.grr-svg-icon {
+.veritas-svg-icon {
   width: 100%;
   height: 100%;
   display: flex;
@@ -33,7 +33,7 @@
   line-height: 1;
   pointer-events: none;
 }
-.grr-cluster-icon {
+.veritas-cluster-icon {
   width: 100%;
   height: 100%;
   display: flex;
@@ -75,7 +75,7 @@
   font-size: 12px;
   color: #334155;
 }
-.stat-pill .grr-icon {
+.stat-pill .veritas-icon {
   font-size: 11px;
   color: #475569;
 }
@@ -142,7 +142,10 @@
   background: #f8fafc;
   border-bottom: 1px solid #e2e8f0;
 }
-.model-table-wrap { overflow-x: auto; }
+.model-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 .model-table {
   width: 100%;
   border-collapse: collapse;
@@ -196,6 +199,17 @@
   line-height: 1.5;
   margin: 0;
 }
+@media (max-width: 768px) {
+  .model-doc {
+    padding: 12px 10px 32px;
+  }
+  .model-header {
+    padding: 12px 14px;
+  }
+  .model-table th, .model-table td {
+    padding: 7px 9px;
+  }
+}
 
 </style>
 
@@ -216,6 +230,7 @@
     background: var(--bg);
     color: var(--text);
     height: 100vh;
+    height: 100dvh;
     display: grid;
     grid-template-rows: 52px 1fr;
     overflow: hidden;
@@ -232,10 +247,29 @@
     justify-content: space-between;
     padding: 0 16px;
     gap: 12px;
+    min-width: 0;
   }
-  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .brand span { color: var(--accent); }
-  .toolbar { display: flex; align-items: center; gap: 8px; }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
   .toolbar input {
     background: var(--bg);
     color: var(--text);
@@ -244,6 +278,7 @@
     padding: 6px 10px;
     font-size: 13px;
     width: 220px;
+    min-width: 0;
   }
   .btn {
     background: var(--panel-2);
@@ -253,12 +288,39 @@
     padding: 6px 10px;
     font-size: 12px;
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .btn:hover { background: #475569; }
   .btn.btn-active {
     background: rgba(56,189,248,0.2);
     border-color: var(--accent);
     color: #e0f2fe;
+  }
+  .mobile-only { display: none; }
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .drawer-header .section-title { margin: 0; }
+  .drawer-close-btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 14px;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 30;
   }
   aside.sidebar {
     background: var(--panel);
@@ -300,11 +362,16 @@
     background: #f1f5f9;
     color: #0f172a;
     cursor: grab;
+    min-width: 0;
+    min-height: 0;
+    touch-action: none;
   }
   main.stage.dragging { cursor: grabbing; }
   main.stage.document-mode {
     overflow: auto;
     cursor: default;
+    touch-action: auto;
+    -webkit-overflow-scrolling: touch;
   }
   #canvasMount {
     transform-origin: 0 0;
@@ -352,13 +419,13 @@
     margin-bottom: 6px;
     font-size: 12px;
   }
-  .grr-icon {
+  .veritas-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     line-height: 1;
   }
-  .grr-icon-glyph { font-style: normal; }
+  .veritas-icon-glyph { font-style: normal; }
   .inspector-name-row {
     display: flex;
     align-items: center;
@@ -375,11 +442,101 @@
     font-size: 15px;
     flex-shrink: 0;
   }
+  @media (max-width: 960px), (max-height: 520px) {
+    body.with-sidebar, body.single-view {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+    .mobile-only { display: inline-flex; align-items: center; gap: 5px; }
+    body.single-view #viewsToggleBtn { display: none; }
+    header {
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      gap: 6px 8px;
+    }
+    .header-left { flex: 1 1 100%; }
+    .toolbar {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+    .toolbar input {
+      flex: 1 1 120px;
+      min-width: 100px;
+      width: auto;
+    }
+    aside.sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: min(290px, 85vw);
+      z-index: 40;
+      transform: translateX(-105%);
+      transition: transform 0.2s ease;
+      box-shadow: 4px 0 24px rgba(15, 23, 42, 0.45);
+    }
+    body.with-sidebar.sidebar-open aside.sidebar {
+      transform: translateX(0);
+    }
+    aside.inspector {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: min(330px, 86vw);
+      z-index: 40;
+      transform: translateX(105%);
+      transition: transform 0.2s ease;
+      box-shadow: -4px 0 24px rgba(15, 23, 42, 0.45);
+    }
+    body.inspector-open aside.inspector {
+      transform: translateX(0);
+    }
+    body.sidebar-open .drawer-backdrop,
+    body.inspector-open .drawer-backdrop {
+      display: block;
+    }
+  }
+  @media (max-width: 720px) and (min-height: 521px) {
+    aside.inspector {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 0;
+      width: 100%;
+      max-height: 62dvh;
+      border-left: none;
+      border-top: 1px solid var(--border);
+      border-radius: 14px 14px 0 0;
+      transform: translateY(105%);
+    }
+    body.inspector-open aside.inspector {
+      transform: translateY(0);
+    }
+  }
+  @media (max-height: 520px) {
+    header {
+      flex-wrap: nowrap;
+      padding: 5px 8px;
+      gap: 6px;
+    }
+    .header-left { flex: 0 1 auto; }
+    .brand { max-width: 32vw; font-size: 13px; }
+    .toolbar { width: auto; flex: 1; justify-content: flex-end; }
+    .toolbar input { flex: 1 1 90px; min-width: 80px; }
+    .btn { padding: 4px 8px; font-size: 11px; }
+  }
 </style>
 </head>
 <body class="with-sidebar">
 <header>
-  <div class="brand"><span>grrrrreat</span> · Orders Control &amp; Data Flow</div>
+  <div class="header-left">
+    <button class="btn mobile-only" id="viewsToggleBtn" type="button">Views (3)</button>
+    <div class="brand"><span>Veritas</span> · Orders Control &amp; Data Flow</div>
+  </div>
   <div class="toolbar">
     <input id="searchBox" type="search" placeholder="Filter elements by name, id, kind, tag..."/>
     <button class="btn" id="flowAnimBtn" title="Toggle animated flow lines on edges">Flow: Off</button>
@@ -387,10 +544,15 @@
     <button class="btn" id="zoomOutBtn">-</button>
     <button class="btn" id="fitBtn">Fit</button>
     <button class="btn" id="exportSvgBtn">Export SVG</button>
+    <button class="btn mobile-only" id="inspectorToggleBtn" type="button">Details</button>
   </div>
 </header>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 <aside class="sidebar">
-  <div class="section-title">Views (3)</div>
+  <div class="drawer-header">
+    <div class="section-title">Views (3)</div>
+    <button class="drawer-close-btn mobile-only" id="closeSidebarBtn" type="button" aria-label="Close views">&times;</button>
+  </div>
     <button class="view-btn active" data-view-key="full-graph"><span class="view-title">Full Control &amp; Data Flow</span><span class="view-meta">9 nodes · 8 edges</span></button>
     <button class="view-btn" data-view-key="data-flow"><span class="view-title">Data Flow Only</span><span class="view-meta">4 nodes · 3 edges</span></button>
     <button class="view-btn" data-view-key="model-catalog"><span class="view-title">Raw Model Catalog</span><span class="view-meta">9 nodes · 8 edges</span></button>
@@ -400,8 +562,13 @@
   <div id="canvasMount"></div>
 </main>
 <aside class="inspector" id="inspector">
-  <div class="section-title">Inspector</div>
-  <p style="color:var(--muted);">Click any element in the diagram to inspect its properties, tags, and relationships.</p>
+  <div class="drawer-header">
+    <div class="section-title">Inspector</div>
+    <button class="drawer-close-btn mobile-only" id="closeInspectorBtn" type="button" aria-label="Close inspector">&times;</button>
+  </div>
+  <div id="inspectorBody">
+    <p style="color:var(--muted);">Click any element in the diagram to inspect its properties, tags, and relationships.</p>
+  </div>
 </aside>
 <script>
 (function() {
@@ -599,7 +766,7 @@
     parts.push(`<g class="cluster" data-element-id="${esc(n.id)}" style="cursor:pointer;">`);
     parts.push(`<rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" rx="10" ry="10" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
     if (iconHtml) {
-      parts.push(`<foreignObject x="${p.x + 12}" y="${p.y + 8}" width="20" height="20"><div xmlns="http://www.w3.org/1999/xhtml" class="grr-cluster-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
+      parts.push(`<foreignObject x="${p.x + 12}" y="${p.y + 8}" width="20" height="20"><div xmlns="http://www.w3.org/1999/xhtml" class="veritas-cluster-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
     }
     parts.push(`<text x="${textX}" y="${p.y + 23}" font-size="13" font-weight="700" fill="${esc(color)}">${esc(n.label || n.name)}${n.sublabel ? ` <tspan font-size="11" font-weight="500" opacity="0.7">[${esc(n.sublabel)}]</tspan>` : ''}</text>`);
     parts.push('</g>');
@@ -699,7 +866,7 @@
     }
     const topY = centerY - totalH / 2;
     if (iconHtml) {
-      parts.push(`<foreignObject x="${x + 8}" y="${topY}" width="${Math.max(24, w - 16)}" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="grr-svg-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
+      parts.push(`<foreignObject x="${x + 8}" y="${topY}" width="${Math.max(24, w - 16)}" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="veritas-svg-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
     }
     const sy = topY + iconH + fontSize;
     lines.forEach((line, idx) => {
@@ -883,9 +1050,15 @@
 
   const stage = document.getElementById('stage');
   const mount = document.getElementById('canvasMount');
-  const inspector = document.getElementById('inspector');
+  const inspectorBody = document.getElementById('inspectorBody');
   const searchBox = document.getElementById('searchBox');
   const flowAnimBtn = document.getElementById('flowAnimBtn');
+  const viewsToggleBtn = document.getElementById('viewsToggleBtn');
+  const inspectorToggleBtn = document.getElementById('inspectorToggleBtn');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+  const closeInspectorBtn = document.getElementById('closeInspectorBtn');
+  const compactMedia = window.matchMedia('(max-width: 960px), (max-height: 520px)');
   const canvasButtons = [
     flowAnimBtn,
     document.getElementById('zoomInBtn'),
@@ -893,6 +1066,24 @@
     document.getElementById('fitBtn'),
     document.getElementById('exportSvgBtn')
   ];
+
+  function isCompactViewport() {
+    return compactMedia.matches;
+  }
+
+  function closeDrawers() {
+    document.body.classList.remove('sidebar-open', 'inspector-open');
+  }
+
+  function openSidebar() {
+    document.body.classList.remove('inspector-open');
+    document.body.classList.add('sidebar-open');
+  }
+
+  function openInspector() {
+    document.body.classList.remove('sidebar-open');
+    document.body.classList.add('inspector-open');
+  }
 
   function esc(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -904,15 +1095,15 @@
     if (!raw) return '';
     const materialMatch = raw.match(/^(?:material|material-symbols):([a-z0-9_]+)$/i);
     if (materialMatch) {
-      return `<span class="material-symbols-outlined grr-icon" aria-hidden="true">${esc(materialMatch[1])}</span>`;
+      return `<span class="material-symbols-outlined veritas-icon" aria-hidden="true">${esc(materialMatch[1])}</span>`;
     }
     if (/^fa-[a-z0-9-]+$/i.test(raw)) {
-      return `<i class="fa-solid ${esc(raw)} grr-icon" aria-hidden="true"></i>`;
+      return `<i class="fa-solid ${esc(raw)} veritas-icon" aria-hidden="true"></i>`;
     }
     if (/^[a-z][a-z0-9_-]*(\s+[a-z][a-z0-9_-]*)+$/i.test(raw) || /^(?:fa|fas|far|fab|fal|fad|bi|ri|ti|mdi|devicon|lucide)-[a-z0-9_-]+$/i.test(raw)) {
-      return `<i class="${esc(raw)} grr-icon" aria-hidden="true"></i>`;
+      return `<i class="${esc(raw)} veritas-icon" aria-hidden="true"></i>`;
     }
-    return `<span class="grr-icon grr-icon-glyph" aria-hidden="true">${esc(raw)}</span>`;
+    return `<span class="veritas-icon veritas-icon-glyph" aria-hidden="true">${esc(raw)}</span>`;
   }
 
   function isDocumentMode() {
@@ -935,11 +1126,13 @@
     }
     const svg = mount.querySelector('svg');
     const sw = stage.clientWidth, sh = stage.clientHeight;
+    if (sw <= 0 || sh <= 0) return;
     if (svg && svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width > 0) {
       const vb = svg.viewBox.baseVal;
-      scale = Math.min(1.25, Math.min((sw - 40) / vb.width, (sh - 40) / vb.height));
-      tx = Math.max(16, (sw - vb.width * scale) / 2);
-      ty = Math.max(16, (sh - vb.height * scale) / 2);
+      const pad = Math.min(36, Math.max(12, Math.min(sw, sh) * 0.06));
+      scale = Math.max(0.15, Math.min(1.25, Math.min((sw - pad) / vb.width, (sh - pad) / vb.height)));
+      tx = (sw - vb.width * scale) / 2;
+      ty = (sh - vb.height * scale) / 2;
     } else {
       scale = 1; tx = 16; ty = 16;
     }
@@ -980,7 +1173,7 @@
       ? `<span class="inspector-icon-badge" style="background:${esc(st.fill || '#334155')};border-color:${esc(st.stroke || '#475569')};color:${esc(st.color || '#f8fafc')};">${iconHtml}</span>`
       : '';
 
-    inspector.innerHTML = `
+    inspectorBody.innerHTML = `
       <div class="section-title">Element</div>
       <div class="kv"><div class="kv-label">Name</div><div class="inspector-name-row">${inspectorIconHtml}<div style="font-weight:700;font-size:15px;">${esc(node.name)}</div></div></div>
       <div class="kv"><div class="kv-label">ID / Kind</div><div><code>${esc(node.id)}</code> &middot; <span class="tag">${esc(node.kind)}</span></div></div>
@@ -990,6 +1183,7 @@
       <div class="kv"><div class="kv-label">Properties</div><div>${propsHtml}</div></div>
       <div class="kv"><div class="kv-label">Visible Relationships (${rels.length})</div>${relsHtml}</div>
     `;
+    if (isCompactViewport()) openInspector();
   }
 
   function applySearch() {
@@ -1017,7 +1211,7 @@
     if (!vd) return;
     mount.dataset.mode = 'canvas';
     mount.innerHTML = '<div class="viewer-message">Rendering diagram...</div>';
-    inspector.innerHTML = `<div class="section-title">View</div>
+    inspectorBody.innerHTML = `<div class="section-title">View</div>
       <div class="kv"><div class="kv-label">Title</div><div>${esc(vd.title)}</div></div>
       <div class="kv"><div class="kv-label">Viewer</div><div><code>${esc(vd.viewer)}</code></div></div>
       ${vd.description ? `<div class="kv"><div class="kv-label">Description</div><div>${esc(vd.description)}</div></div>` : ''}
@@ -1057,7 +1251,24 @@
   });
 
   document.querySelectorAll('.view-btn').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.dataset.viewKey));
+    btn.addEventListener('click', () => {
+      closeDrawers();
+      switchView(btn.dataset.viewKey);
+    });
+  });
+  viewsToggleBtn.addEventListener('click', () => {
+    if (document.body.classList.contains('sidebar-open')) closeDrawers();
+    else openSidebar();
+  });
+  inspectorToggleBtn.addEventListener('click', () => {
+    if (document.body.classList.contains('inspector-open')) closeDrawers();
+    else openInspector();
+  });
+  drawerBackdrop.addEventListener('click', closeDrawers);
+  closeSidebarBtn.addEventListener('click', closeDrawers);
+  closeInspectorBtn.addEventListener('click', closeDrawers);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeDrawers();
   });
   stage.addEventListener('click', e => {
     const target = e.target.closest('[data-element-id]');
@@ -1073,16 +1284,82 @@
     tx = e.clientX - startX; ty = e.clientY - startY; applyTransform();
   });
   window.addEventListener('mouseup', () => { dragging = false; stage.classList.remove('dragging'); });
+
+  let touchMode = null, touchMoved = false, touchOriginX = 0, touchOriginY = 0;
+  let touchStartTx = 0, touchStartTy = 0, pinchStartDist = 0, pinchStartScale = 1, pinchWorldX = 0, pinchWorldY = 0;
+  function touchDistance(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+  stage.addEventListener('touchstart', e => {
+    if (isDocumentMode()) return;
+    if (e.touches.length === 1) {
+      touchMode = 'pan';
+      touchMoved = false;
+      touchOriginX = e.touches[0].clientX;
+      touchOriginY = e.touches[0].clientY;
+      touchStartTx = tx;
+      touchStartTy = ty;
+    } else if (e.touches.length === 2) {
+      touchMode = 'pinch';
+      touchMoved = true;
+      const rect = stage.getBoundingClientRect();
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+      pinchStartDist = Math.max(1, touchDistance(e.touches[0], e.touches[1]));
+      pinchStartScale = scale;
+      pinchWorldX = (midX - tx) / scale;
+      pinchWorldY = (midY - ty) / scale;
+    }
+  }, { passive: true });
+  stage.addEventListener('touchmove', e => {
+    if (isDocumentMode() || !touchMode) return;
+    if (touchMode === 'pan' && e.touches.length === 1) {
+      const dx = e.touches[0].clientX - touchOriginX;
+      const dy = e.touches[0].clientY - touchOriginY;
+      if (Math.hypot(dx, dy) > 6) touchMoved = true;
+      if (touchMoved) {
+        e.preventDefault();
+        tx = touchStartTx + dx;
+        ty = touchStartTy + dy;
+        applyTransform();
+      }
+    } else if (touchMode === 'pinch' && e.touches.length === 2) {
+      e.preventDefault();
+      const rect = stage.getBoundingClientRect();
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+      const dist = Math.max(1, touchDistance(e.touches[0], e.touches[1]));
+      scale = Math.max(0.15, Math.min(5.0, pinchStartScale * (dist / pinchStartDist)));
+      tx = midX - pinchWorldX * scale;
+      ty = midY - pinchWorldY * scale;
+      applyTransform();
+    }
+  }, { passive: false });
+  stage.addEventListener('touchend', e => {
+    if (e.touches.length === 0) touchMode = null;
+  });
+  stage.addEventListener('touchcancel', () => { touchMode = null; });
+
   stage.addEventListener('wheel', e => {
     if (isDocumentMode()) return;
     e.preventDefault();
     const factor = e.deltaY < 0 ? 1.12 : 0.9;
-    scale = Math.max(0.2, Math.min(4.0, scale * factor));
+    scale = Math.max(0.15, Math.min(5.0, scale * factor));
     applyTransform();
   }, { passive: false });
-  document.getElementById('zoomInBtn').addEventListener('click', () => { scale = Math.min(4.0, scale * 1.2); applyTransform(); });
-  document.getElementById('zoomOutBtn').addEventListener('click', () => { scale = Math.max(0.2, scale / 1.2); applyTransform(); });
+  document.getElementById('zoomInBtn').addEventListener('click', () => { scale = Math.min(5.0, scale * 1.2); applyTransform(); });
+  document.getElementById('zoomOutBtn').addEventListener('click', () => { scale = Math.max(0.15, scale / 1.2); applyTransform(); });
   document.getElementById('fitBtn').addEventListener('click', fitToStage);
+  let resizeTimer = null;
+  function handleViewportResize() {
+    if (!isCompactViewport()) closeDrawers();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!isDocumentMode()) fitToStage();
+    }, 80);
+  }
+  window.addEventListener('resize', handleViewportResize);
+  window.addEventListener('orientationchange', handleViewportResize);
   document.getElementById('exportSvgBtn').addEventListener('click', () => {
     const svg = mount.querySelector('svg');
     if (!svg) return;
