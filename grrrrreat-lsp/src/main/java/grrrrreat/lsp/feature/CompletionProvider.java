@@ -1,0 +1,131 @@
+package grrrrreat.lsp.feature;
+
+import grrrrreat.antlr.DocumentAnalysis;
+import grrrrreat.antlr.symbol.SymbolDeclaration;
+import grrrrreat.antlr.symbol.SymbolKind;
+import org.eclipse.lsp4j.CompletionItem;
+import org.eclipse.lsp4j.CompletionItemKind;
+import org.eclipse.lsp4j.Position;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Context-aware LSP completion provider for {@code .grr} files.
+ */
+public final class CompletionProvider {
+
+    private static final List<String> STRUCTURAL_KEYWORDS = List.of(
+            "vocabulary", "model", "views", "view", "theme", "styles", "kind", "relation",
+            "allows", "include", "exclude", "scope", "neighbors", "node", "edge", "edges",
+            "import", "canvas", "tags", "description"
+    );
+    private static final List<String> SHAPES = List.of(
+            "\"rounded\"", "\"box\"", "\"cylinder\"", "\"hexagon\"", "\"diamond\"", "\"pill\"", "\"person\""
+    );
+    private static final List<String> DIRECTIONS = List.of("TB", "LR", "BT", "RL");
+    private static final List<String> VIEWERS = List.of("elk", "model");
+
+    private CompletionProvider() {
+    }
+
+    public static List<CompletionItem> complete(String text, DocumentAnalysis analysis, Position position) {
+        String linePrefix = linePrefixAt(text, position);
+        String trimmed = linePrefix.trim();
+        List<CompletionItem> items = new ArrayList<>();
+
+        if (linePrefix.matches(".*(?:->|<-|<->|--)\\s*[^:]*:\\s*[A-Za-z0-9_-]*$")) {
+            completeRelationKinds(analysis, items);
+        } else if (isElementTargetContext(linePrefix, trimmed)) {
+            completeElementIdentifiers(analysis, items);
+        } else if (linePrefix.matches(".*\\bkind\\s*=\\s*[A-Za-z0-9_-]*$")) {
+            completeElementKinds(analysis, items);
+        } else if (isPropertyValueContext(linePrefix)) {
+            completePropertyValues(linePrefix, items);
+        } else {
+            completeGeneral(analysis, items);
+        }
+        return items;
+    }
+
+    private static boolean isElementTargetContext(String linePrefix, String trimmed) {
+        return linePrefix.matches(".*(?:->|<-|<->|--)\\s*[A-Za-z0-9_.-]*$")
+                || trimmed.startsWith("scope ")
+                || trimmed.startsWith("include ")
+                || trimmed.startsWith("exclude ");
+    }
+
+    private static boolean isPropertyValueContext(String linePrefix) {
+        return linePrefix.matches(".*\\bviewer\\s*=\\s*[A-Za-z0-9_-]*$")
+                || linePrefix.matches(".*\\bdirection\\s*=\\s*[A-Za-z0-9_-]*$")
+                || linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$");
+    }
+
+    private static void completeRelationKinds(DocumentAnalysis analysis, List<CompletionItem> items) {
+        if (analysis != null) {
+            for (String relationKind : analysis.symbols().declarationsOf(SymbolKind.RELATION_KIND).keySet()) {
+                items.add(item(relationKind, CompletionItemKind.Method, "Relation kind"));
+            }
+        }
+        items.add(item("relatesTo", CompletionItemKind.Method, "Default relation kind"));
+    }
+
+    private static void completeElementKinds(DocumentAnalysis analysis, List<CompletionItem> items) {
+        if (analysis == null) {
+            return;
+        }
+        for (String kind : analysis.symbols().declarationsOf(SymbolKind.ELEMENT_KIND).keySet()) {
+            items.add(item(kind, CompletionItemKind.Class, "Element kind"));
+        }
+    }
+
+    private static void completePropertyValues(String linePrefix, List<CompletionItem> items) {
+        if (linePrefix.matches(".*\\bviewer\\s*=\\s*[A-Za-z0-9_-]*$")) {
+            VIEWERS.forEach(viewer -> items.add(item(viewer, CompletionItemKind.EnumMember, "Built-in HTML viewer")));
+        } else if (linePrefix.matches(".*\\bdirection\\s*=\\s*[A-Za-z0-9_-]*$")) {
+            DIRECTIONS.forEach(direction ->
+                    items.add(item(direction, CompletionItemKind.EnumMember, "Layout direction")));
+        } else if (linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$")) {
+            SHAPES.forEach(shape -> items.add(item(shape, CompletionItemKind.Value, "Node shape")));
+        }
+    }
+
+    private static void completeGeneral(DocumentAnalysis analysis, List<CompletionItem> items) {
+        if (analysis != null) {
+            for (SymbolDeclaration declaration : analysis.symbols().declarationsOf(SymbolKind.ELEMENT_KIND).values()) {
+                items.add(item(declaration.name(), CompletionItemKind.Class, declaration.detail()));
+            }
+            completeElementIdentifiers(analysis, items);
+        }
+        for (String keyword : STRUCTURAL_KEYWORDS) {
+            items.add(item(keyword, CompletionItemKind.Keyword, "grrrrreat keyword"));
+        }
+    }
+
+    private static void completeElementIdentifiers(DocumentAnalysis analysis, List<CompletionItem> items) {
+        if (analysis == null) {
+            return;
+        }
+        for (SymbolDeclaration declaration : analysis.symbols().declarationsOf(SymbolKind.ELEMENT).values()) {
+            items.add(item(declaration.name(), CompletionItemKind.Variable, declaration.detail()));
+        }
+    }
+
+    private static CompletionItem item(String label, CompletionItemKind kind, String detail) {
+        CompletionItem completionItem = new CompletionItem(label);
+        completionItem.setKind(kind);
+        completionItem.setDetail(detail);
+        return completionItem;
+    }
+
+    private static String linePrefixAt(String text, Position position) {
+        String[] lines = text.split("\n", -1);
+        int lineIndex = position.getLine();
+        if (lineIndex < 0 || lineIndex >= lines.length) {
+            return "";
+        }
+        String line = lines[lineIndex];
+        int end = Math.min(Math.max(0, position.getCharacter()), line.length());
+        return line.substring(0, end);
+    }
+}

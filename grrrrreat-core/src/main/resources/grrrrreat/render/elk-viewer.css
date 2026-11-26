@@ -1,0 +1,16 @@
+@keyframes grrrrreat-edge-flow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+.edge-flow-line {
+  display: none;
+  pointer-events: none;
+  stroke-dasharray: 8 6;
+  animation: grrrrreat-edge-flow 0.9s linear infinite;
+}
+.edge-group.is-animated .edge-flow-line {
+  display: inline;
+}
+.edge-group.is-animated .edge-base-line {
+  opacity: 0.35;
+}
