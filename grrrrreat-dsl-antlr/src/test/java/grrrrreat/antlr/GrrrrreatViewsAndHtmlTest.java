@@ -26,13 +26,16 @@ class GrrrrreatViewsAndHtmlTest {
                         kind class
                         kind table
                         relation calls [control-flow]
+                        relation implements [structure, back-flow]
                         relation writes [data-flow]
                     }
 
                     system orders "Orders System" {
                         class svc "OrderService.java" [core]
+                        class impl "OrderImpl.java"
                         table tbl "orders"
                         svc -> tbl : writes "Order row"
+                        impl -> svc : implements
                     }
                     system billing "Billing System" {
                         class pay "PaymentClient.java"
@@ -47,6 +50,7 @@ class GrrrrreatViewsAndHtmlTest {
                     styles {
                         node kind=system { fill = "#f1f5f9"; dashed = true }
                         node kind=class { shape = "box"; fill = "#e0f2fe"; stroke = "#0284c7" }
+                        edge tag=back-flow { layout = "reverse"; arrowHead = "hollow" }
                         edge tag=data-flow { stroke = "#0d9488"; dashed = true; animated = true }
                     }
 
@@ -90,5 +94,7 @@ class GrrrrreatViewsAndHtmlTest {
         assertTrue(html.contains("\"elk\":"));
         assertTrue(html.contains("\"model\":"));
         assertTrue(html.contains("\"animateEdges\":true"));
+        assertTrue(html.contains("\"layout\":\"reverse\""));
+        assertTrue(html.contains("\"arrowHead\":\"hollow\""));
     }
 }

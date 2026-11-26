@@ -36,12 +36,11 @@ kindBodyStatement
     ;
 
 relationDeclaration
-    : RELATION softIdentifier direction=(DIRECTED | UNDIRECTED)? tagList? (LEFT_BRACE relationBodyStatement* RIGHT_BRACE)? SEMICOLON?
+    : RELATION softIdentifier tagList? (LEFT_BRACE relationBodyStatement* RIGHT_BRACE)? SEMICOLON?
     ;
 
 relationBodyStatement
-    : direction=(DIRECTED | UNDIRECTED) SEMICOLON?
-    | TAGS tagValues SEMICOLON?
+    : TAGS tagValues SEMICOLON?
     | propertyStatement
     ;
 
@@ -225,8 +224,6 @@ softIdentifier
     | CANVAS
     | TAGS
     | DESCRIPTION
-    | DIRECTED
-    | UNDIRECTED
     ;
 
 // Arrows before IDENTIFIER so hyphenated identifiers never consume -> or --
@@ -255,8 +252,6 @@ IMPORT              : 'import' ;
 CANVAS              : 'canvas' ;
 TAGS                : 'tags' ;
 DESCRIPTION         : 'description' ;
-DIRECTED            : 'directed' ;
-UNDIRECTED          : 'undirected' ;
 
 TRUE                : 'true' ;
 FALSE               : 'false' ;

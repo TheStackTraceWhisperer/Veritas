@@ -66,6 +66,20 @@ async (containerEl, viewData, helpers) => {
     return { id: n.id, width: dims.width, height: dims.height };
   }
 
+  function isReverseLayout(edge) {
+    return Boolean(edge && edge.style && String(edge.style.layout || '').toLowerCase() === 'reverse');
+  }
+
+  function resolveArrowHead(edge) {
+    const raw = edge && edge.style && edge.style.arrowHead
+      ? String(edge.style.arrowHead).toLowerCase()
+      : '';
+    if (raw === 'none' || raw === 'hollow' || raw === 'open' || raw === 'solid') {
+      return raw;
+    }
+    return edge && edge.directed ? 'solid' : 'none';
+  }
+
   const elkGraph = {
     id: 'root',
     layoutOptions: {
@@ -81,12 +95,15 @@ async (containerEl, viewData, helpers) => {
     children: roots.map(toElkNode),
     edges: edges
       .filter(e => nodeById[e.sourceId] && nodeById[e.targetId])
-      .map(e => ({
-        id: e.id,
-        sources: [e.sourceId],
-        targets: [e.targetId],
-        labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
-      }))
+      .map(e => {
+        const rev = isReverseLayout(e);
+        return {
+          id: e.id,
+          sources: [rev ? e.targetId : e.sourceId],
+          targets: [rev ? e.sourceId : e.targetId],
+          labels: e.label ? [{ text: e.label, width: Math.max(40, e.label.length * 6.8 + 14), height: 20 }] : []
+        };
+      })
   };
 
   const elk = new ELK();
@@ -119,20 +136,32 @@ async (containerEl, viewData, helpers) => {
   const edgeMetaById = {};
   for (const e of edges) edgeMetaById[e.id] = e;
 
-  const markerColors = new Map();
+  const markerIds = new Map();
   for (const e of edges) {
     const c = (e.style && e.style.stroke) || (e.implied ? '#94a3b8' : '#64748b');
-    if (!markerColors.has(c)) markerColors.set(c, 'arrow-' + markerColors.size);
+    const arrowKind = resolveArrowHead(e);
+    if (arrowKind !== 'none') {
+      const key = c + '|' + arrowKind;
+      if (!markerIds.has(key)) markerIds.set(key, 'arrow-' + markerIds.size);
+    }
   }
-  if (!markerColors.has('#64748b')) markerColors.set('#64748b', 'arrow-default');
 
   const esc = helpers.escapeHtml;
   const renderIcon = helpers.renderIconHtml || (() => '');
   const parts = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:${esc(bg)};font-family:${esc(font)};">`);
   parts.push('<defs><filter id="node-shadow" x="-8%" y="-8%" width="116%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/></filter>');
-  for (const [col, mid] of markerColors.entries()) {
-    parts.push(`<marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="${esc(col)}"/></marker>`);
+  for (const [key, mid] of markerIds.entries()) {
+    const sep = key.lastIndexOf('|');
+    const col = key.slice(0, sep);
+    const arrowKind = key.slice(sep + 1);
+    if (arrowKind === 'hollow') {
+      parts.push(`<marker id="${mid}" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0.8 1.4 L 9.2 5 L 0.8 8.6 z" fill="${esc(bg)}" stroke="${esc(col)}" stroke-width="1.3" stroke-linejoin="round"/></marker>`);
+    } else if (arrowKind === 'open') {
+      parts.push(`<marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5" fill="none" stroke="${esc(col)}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>`);
+    } else {
+      parts.push(`<marker id="${mid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="${esc(col)}"/></marker>`);
+    }
   }
   parts.push('</defs>');
 
@@ -178,14 +207,17 @@ async (containerEl, viewData, helpers) => {
     const sw = st.strokeWidth || 1.75;
     const dashed = st.dashed || e.implied;
     const styledAnimated = Boolean(st.animated === true);
-    const mid = markerColors.get(stroke) || 'arrow-default';
+    const reverseLayout = isReverseLayout(e);
+    const arrowKind = resolveArrowHead(e);
+    const mid = arrowKind !== 'none' ? markerIds.get(stroke + '|' + arrowKind) : null;
     const off = absPos[ee.container || 'root'] || { x: 0, y: 0 };
 
     parts.push(`<g class="edge-group" data-edge-id="${esc(e.id)}" data-styled-animated="${styledAnimated}">`);
     for (const sec of (ee.sections || [])) {
-      const pts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint];
+      const rawPts = [sec.startPoint, ...(sec.bendPoints || []), sec.endPoint];
+      const pts = reverseLayout ? [...rawPts].reverse() : rawPts;
       const d = pts.map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${(pt.x + off.x).toFixed(2)} ${(pt.y + off.y).toFixed(2)}`).join(' ');
-      parts.push(`<path class="edge-base-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${sw}"${dashed ? ' stroke-dasharray="6 4"' : ''}${e.directed ? ` marker-end="url(#${mid})"` : ''}/>`);
+      parts.push(`<path class="edge-base-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${sw}"${dashed ? ' stroke-dasharray="6 4"' : ''}${mid ? ` marker-end="url(#${mid})"` : ''}/>`);
       parts.push(`<path class="edge-flow-line" d="${d}" fill="none" stroke="${esc(stroke)}" stroke-width="${(sw + 0.6).toFixed(2)}" stroke-linecap="round"/>`);
     }
 

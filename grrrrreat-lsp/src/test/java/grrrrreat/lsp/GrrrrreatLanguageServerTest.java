@@ -167,19 +167,35 @@ class GrrrrreatLanguageServerTest {
                 new TextDocumentIdentifier(modelUri), new Position(9, 12), new CompletionContext())).get().getLeft();
         assertTrue(identifierItems.stream().anyMatch(item -> item.getLabel().equals("svc")));
 
-        // 7b. Completion after 'icon = ' in views offers Font Awesome icon classes
+        // 7b. Completion after 'icon = ', 'layout = ', and 'arrowHead = ' offers styled values
         String stylingViews = """
                 import "model.grr"
                 views {
                     styles {
                         node kind=class {
-                            icon = \"""";
+                            icon = 
+                        }
+                        edge tag=back-flow {
+                            layout = 
+                            arrowHead = 
+                        }
+                    }
+                }
+                """;
         server.getTextDocumentService().didChange(new DidChangeTextDocumentParams(
                 new VersionedTextDocumentIdentifier(viewsUri, 2),
-                List.of(new TextDocumentContentChangeEvent(stylingViews + "\n        }\n    }\n}\n"))));
+                List.of(new TextDocumentContentChangeEvent(stylingViews))));
         List<CompletionItem> iconItems = server.getTextDocumentService().completion(new CompletionParams(
                 new TextDocumentIdentifier(viewsUri), new Position(4, 20), new CompletionContext())).get().getLeft();
         assertTrue(iconItems.stream().anyMatch(item -> item.getLabel().equals("\"fa-solid fa-database\"")));
+
+        List<CompletionItem> layoutItems = server.getTextDocumentService().completion(new CompletionParams(
+                new TextDocumentIdentifier(viewsUri), new Position(7, 21), new CompletionContext())).get().getLeft();
+        assertTrue(layoutItems.stream().anyMatch(item -> item.getLabel().equals("\"reverse\"")));
+
+        List<CompletionItem> arrowHeadItems = server.getTextDocumentService().completion(new CompletionParams(
+                new TextDocumentIdentifier(viewsUri), new Position(8, 24), new CompletionContext())).get().getLeft();
+        assertTrue(arrowHeadItems.stream().anyMatch(item -> item.getLabel().equals("\"hollow\"")));
 
         // 8. DocumentSymbol lists elements & kinds in model.grr
         List<Either<SymbolInformation, DocumentSymbol>> documentSymbols =

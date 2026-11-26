@@ -77,8 +77,6 @@ public final class SemanticTokensProvider {
             GrrrrreatLexer.CANVAS,
             GrrrrreatLexer.TAGS,
             GrrrrreatLexer.DESCRIPTION,
-            GrrrrreatLexer.DIRECTED,
-            GrrrrreatLexer.UNDIRECTED,
             GrrrrreatLexer.TRUE,
             GrrrrreatLexer.FALSE,
             GrrrrreatLexer.NULL

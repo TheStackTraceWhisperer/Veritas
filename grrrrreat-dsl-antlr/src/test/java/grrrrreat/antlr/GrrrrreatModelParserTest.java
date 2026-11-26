@@ -39,7 +39,7 @@ class GrrrrreatModelParserTest {
                         relation reads [data-flow]
                         relation writes [data-flow]
                         relation streams [data-flow, async]
-                        relation peer undirected
+                        relation peer [undirected]
                     }
 
                     package pkg_orders "com.acme.orders" {

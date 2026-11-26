@@ -106,6 +106,7 @@ final class SyntaxUtilities {
             case "dashed" -> edgeStyleBuilder.dashed(Boolean.TRUE.equals(value));
             case "arrowHead" -> edgeStyleBuilder.arrowHead(asString(value));
             case "routing" -> edgeStyleBuilder.routing(asString(value));
+            case "layout" -> edgeStyleBuilder.layout(asString(value));
             case "animated" -> edgeStyleBuilder.animated(Boolean.TRUE.equals(value));
             default -> edgeStyleBuilder.extra(key, value);
         }

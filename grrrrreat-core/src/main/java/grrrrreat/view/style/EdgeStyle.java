@@ -19,6 +19,7 @@ public record EdgeStyle(
         Boolean dashed,
         String arrowHead,
         String routing,
+        String layout,
         Boolean animated,
         @Singular("extra") Map<String, Object> extras
 ) {
@@ -39,6 +40,7 @@ public record EdgeStyle(
                 .dashed(override.dashed != null ? override.dashed : dashed)
                 .arrowHead(override.arrowHead != null ? override.arrowHead : arrowHead)
                 .routing(override.routing != null ? override.routing : routing)
+                .layout(override.layout != null ? override.layout : layout)
                 .animated(override.animated != null ? override.animated : animated)
                 .extras(extras)
                 .extras(override.extras)

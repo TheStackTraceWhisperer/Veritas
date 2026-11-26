@@ -177,6 +177,7 @@ final class JsonSerializer {
         field(builder, "dashed", style.dashed(), true);
         field(builder, "arrowHead", style.arrowHead(), true);
         field(builder, "routing", style.routing(), true);
+        field(builder, "layout", style.layout(), true);
         field(builder, "animated", style.animated(), true);
         field(builder, "extra", style.extras(), false);
         builder.append("}");

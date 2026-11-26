@@ -31,6 +31,8 @@ public final class CompletionProvider {
             "\"fa-solid fa-gear\"", "\"fa-solid fa-diagram-project\""
     );
     private static final List<String> DIRECTIONS = List.of("TB", "LR", "BT", "RL");
+    private static final List<String> EDGE_LAYOUTS = List.of("\"forward\"", "\"reverse\"");
+    private static final List<String> ARROW_HEADS = List.of("\"solid\"", "\"hollow\"", "\"open\"", "\"none\"");
     private static final List<String> VIEWERS = List.of("elk", "model");
 
     private CompletionProvider() {
@@ -66,7 +68,9 @@ public final class CompletionProvider {
         return linePrefix.matches(".*\\bviewer\\s*=\\s*[A-Za-z0-9_-]*$")
                 || linePrefix.matches(".*\\bdirection\\s*=\\s*[A-Za-z0-9_-]*$")
                 || linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$")
-                || linePrefix.matches(".*\\bicon\\s*=\\s*\"?[A-Za-z0-9_ :-]*$");
+                || linePrefix.matches(".*\\bicon\\s*=\\s*\"?[A-Za-z0-9_ :-]*$")
+                || linePrefix.matches(".*\\blayout\\s*=\\s*\"?[A-Za-z0-9_-]*$")
+                || linePrefix.matches(".*\\barrowHead\\s*=\\s*\"?[A-Za-z0-9_-]*$");
     }
 
     private static void completeRelationKinds(DocumentAnalysis analysis, List<CompletionItem> items) {
@@ -97,6 +101,10 @@ public final class CompletionProvider {
             SHAPES.forEach(shape -> items.add(item(shape, CompletionItemKind.Value, "Node shape")));
         } else if (linePrefix.matches(".*\\bicon\\s*=\\s*\"?[A-Za-z0-9_ :-]*$")) {
             ICONS.forEach(icon -> items.add(item(icon, CompletionItemKind.Value, "Webfont icon class (Font Awesome, etc.)")));
+        } else if (linePrefix.matches(".*\\blayout\\s*=\\s*\"?[A-Za-z0-9_-]*$")) {
+            EDGE_LAYOUTS.forEach(layout -> items.add(item(layout, CompletionItemKind.Value, "Edge layout rank direction")));
+        } else if (linePrefix.matches(".*\\barrowHead\\s*=\\s*\"?[A-Za-z0-9_-]*$")) {
+            ARROW_HEADS.forEach(arrowHead -> items.add(item(arrowHead, CompletionItemKind.Value, "Edge arrowhead style")));
         }
     }
 

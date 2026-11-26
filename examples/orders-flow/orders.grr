@@ -13,11 +13,12 @@ model "Orders Control & Data Flow" {
         kind topic [async]
 
         relation calls [control-flow]
-        relation implements [control-flow]
-        relation reads [data-flow]
+        relation uses [structure]
+        relation implements [structure, back-flow]
+        relation reads [data-flow, back-flow]
         relation writes [data-flow]
         relation streams [data-flow, async]
-        relation peer undirected
+        relation peer [undirected]
     }
 
     package pkg-orders "com.acme.orders" {
@@ -40,8 +41,9 @@ model "Orders Control & Data Flow" {
 
     ctrl -> svc : calls "submitOrder()"
     svc -> repo : calls "saveOrder()"
+    svc -> status : uses
     repo-impl -> repo : implements
-    svc <- orders-tbl : reads "ResultSet<Order>"
+    repo-impl <- orders-tbl : reads "SELECT * FROM orders"
     repo-impl -> orders-tbl : writes "INSERT INTO orders"
     svc -> order-topic : streams "OrderPlaced"
     svc -- order-cache : peer "Read-through cache"
@@ -93,6 +95,17 @@ views "Orders Flow Views" {
             stroke = "#9333ea"
             icon = "fa-solid fa-bolt"
         }
+        edge tag=back-flow {
+            layout = "reverse"
+        }
+        edge kind=implements {
+            stroke = "#64748b"
+            dashed = true
+            arrowHead = "hollow"
+        }
+        edge tag=undirected {
+            arrowHead = "none"
+        }
         edge tag=data-flow {
             stroke = "#0d9488"
             dashed = true
@@ -102,15 +115,14 @@ views "Orders Flow Views" {
 
     view full-graph "Full Control & Data Flow" {
         direction = LR
-        animateEdges = true
         include *
     }
 
     view data-flow "Data Flow Only" {
         direction = LR
         animateEdges = true
-        include *
         edges tag=data-flow
+        include svc, repo-impl, orders-tbl, order-topic
     }
 
     view model-catalog "Raw Model Catalog" {

@@ -99,7 +99,6 @@ final class VocabularyCompiler {
         String name = relationContext.softIdentifier().getText();
         SourceSpan span = SyntaxUtilities.spanOf(sourceName, relationContext.softIdentifier());
         RelationKind.Builder relationBuilder = RelationKind.builder(name);
-        applyRelationDirection(relationBuilder, relationContext.UNDIRECTED() != null, relationContext.DIRECTED() != null);
         if (relationContext.tagList() != null) {
             relationBuilder.defaultTags(SyntaxUtilities.extractTagList(relationContext.tagList()));
         }
@@ -108,29 +107,14 @@ final class VocabularyCompiler {
         }
         RelationKind relationKind = relationBuilder.build();
         context.relationKinds.merge(name, relationKind, RelationKind::merge);
-        String detail = "RelationKind '" + name + "' (" + (relationKind.directed() ? "directed" : "undirected") + ")";
-        context.symbols.addDeclaration(SymbolKind.RELATION_KIND, name, detail, span);
-    }
-
-    private static void applyRelationDirection(
-            RelationKind.Builder relationBuilder,
-            boolean undirected,
-            boolean directed
-    ) {
-        if (undirected) {
-            relationBuilder.directed(false);
-        } else if (directed) {
-            relationBuilder.directed(true);
-        }
+        context.symbols.addDeclaration(SymbolKind.RELATION_KIND, name, "RelationKind '" + name + "'", span);
     }
 
     private static void applyRelationBodyStatement(
             RelationKind.Builder relationBuilder,
             GrrrrreatParser.RelationBodyStatementContext body
     ) {
-        if (body.UNDIRECTED() != null || body.DIRECTED() != null) {
-            applyRelationDirection(relationBuilder, body.UNDIRECTED() != null, body.DIRECTED() != null);
-        } else if (body.TAGS() != null && body.tagValues() != null) {
+        if (body.TAGS() != null && body.tagValues() != null) {
             relationBuilder.defaultTags(SyntaxUtilities.extractTagValues(body.tagValues()));
         } else if (body.propertyStatement() != null) {
             SyntaxUtilities.applyProperty(
