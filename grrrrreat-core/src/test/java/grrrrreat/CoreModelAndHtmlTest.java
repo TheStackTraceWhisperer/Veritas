@@ -13,6 +13,10 @@ import grrrrreat.view.ResolvedView;
 import grrrrreat.view.ViewSet;
 import grrrrreat.view.ViewSpecification;
 import grrrrreat.view.projection.ViewProjector;
+import grrrrreat.view.style.CanvasStyle;
+import grrrrreat.view.style.Style;
+import grrrrreat.view.style.StyleRule;
+import grrrrreat.view.style.Theme;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -23,12 +27,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Verifies that {@code grrrrreat-core} models, validates with {@link SourceSpan}s, projects views,
- * and renders HTML with zero Groovy dependency on the classpath.
+ * and renders HTML independently with zero runtime dependencies.
  */
 class CoreModelAndHtmlTest {
 
     @Test
-    void validatesWithSourceSpansAndRendersHtmlWithoutGroovy() {
+    void validatesWithSourceSpansAndRendersHtml() {
         Vocabulary vocabulary = Vocabulary.builder("core-vocab")
                 .elementKind(ElementKind.builder("service").allowedChild("module").build())
                 .elementKind(ElementKind.builder("module").build())
@@ -60,5 +64,35 @@ class CoreModelAndHtmlTest {
         String html = new HtmlRenderer().renderBundle(new ViewSet(model, Map.of(), Map.of("overview", view)));
         assertTrue(html.contains("<!DOCTYPE html>"));
         assertTrue(html.contains("\"id\":\"orders\""));
+    }
+
+    @Test
+    void injectsFontAwesomeAndCustomIconFontStylesheets() {
+        Vocabulary vocabulary = Vocabulary.builder("core-vocab")
+                .elementKind(ElementKind.builder("service").build())
+                .build();
+        Element service = new Element(
+                "orders", "service", "Orders", "", null, Set.of(), Map.of(), null);
+        Model model = new Model(
+                "Icons", "", vocabulary, List.of(service), Map.of("orders", service), List.of(), Map.of());
+
+        String customIconFontUrl = "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css";
+        Theme theme = Theme.builder("icons")
+                .canvas(CanvasStyle.builder().extra("iconFont", customIconFontUrl).build())
+                .nodeRule(new StyleRule(
+                        1,
+                        element -> "service".equals(element.kind()),
+                        Style.builder().icon("fa-solid fa-server").build()
+                ))
+                .build();
+
+        ViewSpecification specification = ViewSpecification.builder("overview").title("Icons Overview").build();
+        ResolvedView view = new ViewProjector().project(model, specification, Map.of("icons", theme), "icons", List.of());
+        String html = new HtmlRenderer().renderBundle(new ViewSet(model, Map.of("icons", theme), Map.of("overview", view)));
+
+        assertTrue(html.contains(HtmlRenderer.FONT_AWESOME_CSS_URL));
+        assertTrue(html.contains(customIconFontUrl));
+        assertTrue(html.contains("\"icon\":\"fa-solid fa-server\""));
+        assertTrue(html.contains("renderIconHtml"));
     }
 }

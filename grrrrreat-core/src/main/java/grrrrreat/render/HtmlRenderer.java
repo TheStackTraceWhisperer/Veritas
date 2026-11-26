@@ -5,6 +5,7 @@ import grrrrreat.render.viewer.ElkGraphViewer;
 import grrrrreat.render.viewer.ModelListingViewer;
 import grrrrreat.view.ResolvedView;
 import grrrrreat.view.ViewSet;
+import grrrrreat.view.style.CanvasStyle;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,6 +24,11 @@ import java.util.Set;
  */
 public final class HtmlRenderer {
 
+    public static final String FONT_AWESOME_CSS_URL =
+            "https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css";
+
+    private static final List<String> ICON_STYLESHEET_KEYS =
+            List.of("iconFont", "iconFonts", "iconFontUrl", "iconStylesheet");
     private static final String SHELL_TEMPLATE = ResourceLoader.loadUtf8("/grrrrreat/render/shell.html");
 
     private final Map<String, HtmlViewer> viewers;
@@ -94,7 +100,7 @@ public final class HtmlRenderer {
                 : JsonSerializer.quote(normalizedViews.getFirst().key());
         return SHELL_TEMPLATE
                 .replace("{{TITLE}}", escapeHtml(pageTitle))
-                .replace("{{ASSETS}}", renderAssets(activeViewers))
+                .replace("{{ASSETS}}", renderAssets(activeViewers, normalizedViews))
                 .replace("{{BODY_CLASS}}", showSidebar ? "with-sidebar" : "single-view")
                 .replace("{{VIEW_COUNT}}", String.valueOf(normalizedViews.size()))
                 .replace("{{VIEW_BUTTONS}}", renderViewButtons(normalizedViews))
@@ -116,18 +122,53 @@ public final class HtmlRenderer {
         return viewer;
     }
 
-    private static String renderAssets(Collection<HtmlViewer> activeViewers) {
-        Set<WebAsset> assetSet = new LinkedHashSet<>();
-        for (HtmlViewer viewer : activeViewers) {
-            if (viewer.assets() != null) {
-                assetSet.addAll(viewer.assets());
-            }
-        }
+    private static String renderAssets(
+            Collection<HtmlViewer> activeViewers,
+            List<ResolvedView> normalizedViews
+    ) {
+        Set<WebAsset> assetSet = collectWebAssets(activeViewers, normalizedViews);
         StringBuilder builder = new StringBuilder();
         for (WebAsset asset : assetSet) {
             builder.append("  ").append(asset.toHtmlTag()).append('\n');
         }
         return builder.toString();
+    }
+
+    private static Set<WebAsset> collectWebAssets(
+            Collection<HtmlViewer> activeViewers,
+            List<ResolvedView> normalizedViews
+    ) {
+        Set<WebAsset> assetSet = new LinkedHashSet<>();
+        assetSet.add(WebAsset.cdnStylesheet(FONT_AWESOME_CSS_URL));
+        for (ResolvedView view : normalizedViews) {
+            addCanvasIconStylesheets(view, assetSet);
+        }
+        for (HtmlViewer viewer : activeViewers) {
+            if (viewer.assets() != null) {
+                assetSet.addAll(viewer.assets());
+            }
+        }
+        return assetSet;
+    }
+
+    private static void addCanvasIconStylesheets(ResolvedView view, Set<WebAsset> assetSet) {
+        CanvasStyle canvas = view.canvas();
+        if (canvas == null || canvas.extras().isEmpty()) {
+            return;
+        }
+        for (String key : ICON_STYLESHEET_KEYS) {
+            addStylesheetValue(canvas.extras().get(key), assetSet);
+        }
+    }
+
+    private static void addStylesheetValue(Object value, Set<WebAsset> assetSet) {
+        if (value instanceof String url && !url.isBlank()) {
+            assetSet.add(WebAsset.cdnStylesheet(url.trim()));
+        } else if (value instanceof Collection<?> entries) {
+            for (Object entry : entries) {
+                addStylesheetValue(entry, assetSet);
+            }
+        }
     }
 
     private static String renderViewerRegistry(Collection<HtmlViewer> activeViewers) {

@@ -1,22 +1,51 @@
 (containerEl, viewData, helpers) => {
   containerEl.dataset.mode = 'document';
   const esc = helpers.escapeHtml;
+  const renderIcon = helpers.renderIconHtml || (() => '');
   const nodes = viewData.nodes || [];
   const edges = viewData.edges || [];
 
+  const nodeById = {};
+  const kindIconByKind = {};
   const kindCounts = {};
   for (const n of nodes) {
+    nodeById[n.id] = n;
     kindCounts[n.kind] = (kindCounts[n.kind] || 0) + 1;
+    if (!kindIconByKind[n.kind] && n.style && n.style.icon) {
+      kindIconByKind[n.kind] = n.style.icon;
+    }
   }
   const relCounts = {};
   for (const e of edges) {
     relCounts[e.kind] = (relCounts[e.kind] || 0) + 1;
   }
 
+  const renderNodeIconBadge = (style) => {
+    const iconHtml = style && style.icon ? renderIcon(style.icon) : '';
+    if (!iconHtml) return '';
+    const fill = style.fill || '#f8fafc';
+    const stroke = style.stroke || '#cbd5e1';
+    const color = style.color || '#0f172a';
+    return `<span class="model-icon-badge" style="background:${esc(fill)};border-color:${esc(stroke)};color:${esc(color)};">${iconHtml}</span>`;
+  };
+
+  const renderEndpoint = (elementId) => {
+    const node = nodeById[elementId];
+    const iconHtml = node && node.style && node.style.icon ? renderIcon(node.style.icon) : '';
+    if (!iconHtml) {
+      return `<span class="mono">${esc(elementId)}</span>`;
+    }
+    const color = (node.style && (node.style.stroke || node.style.color)) || '#475569';
+    return `<span class="model-endpoint"><span class="model-endpoint-icon" style="color:${esc(color)};">${iconHtml}</span><span class="mono">${esc(elementId)}</span></span>`;
+  };
+
   const statsPills = [
     `<span class="stat-pill"><strong>${nodes.length}</strong> elements</span>`,
     `<span class="stat-pill"><strong>${edges.length}</strong> relationships</span>`,
-    ...Object.entries(kindCounts).map(([k, c]) => `<span class="stat-pill">${esc(k)}: <strong>${c}</strong></span>`),
+    ...Object.entries(kindCounts).map(([k, c]) => {
+      const iconHtml = kindIconByKind[k] ? renderIcon(kindIconByKind[k]) : '';
+      return `<span class="stat-pill">${iconHtml}${esc(k)}: <strong>${c}</strong></span>`;
+    }),
     ...Object.entries(relCounts).map(([k, c]) => `<span class="stat-pill">${esc(k)}: <strong>${c}</strong></span>`)
   ].join('');
 
@@ -32,10 +61,10 @@
 
   const nodeRows = nodes.map(n => {
     const indent = (n.depth || 0) * 18;
-    const prefix = (n.depth || 0) > 0 ? '<span style="color:#94a3b8;margin-right:4px;">&#8627;</span>' : '';
+    const prefix = (n.depth || 0) > 0 ? '<span style="color:#94a3b8;margin-right:2px;">&#8627;</span>' : '';
     return `<tr class="clickable-row" data-element-id="${esc(n.id)}">
       <td class="mono">${esc(n.id)}</td>
-      <td><div style="padding-left:${indent}px;">${prefix}<strong>${esc(n.name)}</strong></div></td>
+      <td><div class="model-name-cell" style="padding-left:${indent}px;">${prefix}${renderNodeIconBadge(n.style)}<strong>${esc(n.name)}</strong></div></td>
       <td><span class="kind-pill">${esc(n.kind)}</span></td>
       <td class="mono">${n.parentNodeId ? esc(n.parentNodeId) : '<span style="color:#94a3b8">—</span>'}</td>
       <td>${fmtTags(n.tags)}</td>
@@ -49,9 +78,9 @@
     const impliedBadge = e.implied ? '<span class="tag-pill">implied</span>' : '<span style="color:#94a3b8">direct</span>';
     return `<tr>
       <td class="mono">${esc(e.id)}</td>
-      <td class="mono">${esc(e.sourceId)}</td>
+      <td>${renderEndpoint(e.sourceId)}</td>
       <td><span class="kind-pill">${esc(e.kind)}</span> ${dir}</td>
-      <td class="mono">${esc(e.targetId)}</td>
+      <td>${renderEndpoint(e.targetId)}</td>
       <td>${e.label ? esc(e.label) : '<span style="color:#94a3b8">—</span>'}</td>
       <td>${impliedBadge}</td>
       <td>${fmtTags(e.tags)}</td>

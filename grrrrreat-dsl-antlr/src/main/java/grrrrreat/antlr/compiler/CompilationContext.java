@@ -46,6 +46,7 @@ final class CompilationContext {
 
     final Map<String, Theme.Builder> themeBuilders = new LinkedHashMap<>();
     final List<PendingView> pendingViews = new ArrayList<>();
+    String defaultThemeName = "default";
 
     final List<ValidationIssue> diagnostics = new ArrayList<>();
     final List<QuickFix> quickFixes = new ArrayList<>();

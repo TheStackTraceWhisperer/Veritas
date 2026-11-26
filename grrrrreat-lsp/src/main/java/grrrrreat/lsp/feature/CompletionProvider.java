@@ -23,6 +23,13 @@ public final class CompletionProvider {
     private static final List<String> SHAPES = List.of(
             "\"rounded\"", "\"box\"", "\"cylinder\"", "\"hexagon\"", "\"diamond\"", "\"pill\"", "\"person\""
     );
+    private static final List<String> ICONS = List.of(
+            "\"fa-solid fa-user\"", "\"fa-solid fa-server\"", "\"fa-solid fa-cubes\"", "\"fa-solid fa-cube\"",
+            "\"fa-solid fa-database\"", "\"fa-solid fa-bolt\"", "\"fa-solid fa-cloud\"", "\"fa-solid fa-code\"",
+            "\"fa-solid fa-plug\"", "\"fa-solid fa-table\"", "\"fa-solid fa-memory\"", "\"fa-solid fa-layer-group\"",
+            "\"fa-solid fa-folder-open\"", "\"fa-solid fa-shield-halved\"", "\"fa-solid fa-globe\"",
+            "\"fa-solid fa-gear\"", "\"fa-solid fa-diagram-project\""
+    );
     private static final List<String> DIRECTIONS = List.of("TB", "LR", "BT", "RL");
     private static final List<String> VIEWERS = List.of("elk", "model");
 
@@ -58,7 +65,8 @@ public final class CompletionProvider {
     private static boolean isPropertyValueContext(String linePrefix) {
         return linePrefix.matches(".*\\bviewer\\s*=\\s*[A-Za-z0-9_-]*$")
                 || linePrefix.matches(".*\\bdirection\\s*=\\s*[A-Za-z0-9_-]*$")
-                || linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$");
+                || linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$")
+                || linePrefix.matches(".*\\bicon\\s*=\\s*\"?[A-Za-z0-9_ :-]*$");
     }
 
     private static void completeRelationKinds(DocumentAnalysis analysis, List<CompletionItem> items) {
@@ -87,6 +95,8 @@ public final class CompletionProvider {
                     items.add(item(direction, CompletionItemKind.EnumMember, "Layout direction")));
         } else if (linePrefix.matches(".*\\bshape\\s*=\\s*\"?[A-Za-z0-9_-]*$")) {
             SHAPES.forEach(shape -> items.add(item(shape, CompletionItemKind.Value, "Node shape")));
+        } else if (linePrefix.matches(".*\\bicon\\s*=\\s*\"?[A-Za-z0-9_ :-]*$")) {
+            ICONS.forEach(icon -> items.add(item(icon, CompletionItemKind.Value, "Webfont icon class (Font Awesome, etc.)")));
         }
     }
 

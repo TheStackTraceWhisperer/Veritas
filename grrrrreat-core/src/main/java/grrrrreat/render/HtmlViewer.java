@@ -16,7 +16,7 @@ public interface HtmlViewer {
 
     /**
      * JavaScript expression evaluating to {@code async (containerEl, viewData, helpers) => { ... }}
-     * where {@code helpers} provides {@code { selectElement(id), escapeHtml(s), fit() }}.
+     * where {@code helpers} provides {@code { selectElement(id), escapeHtml(s), fit(), renderIconHtml(icon) }}.
      */
     String renderFunctionJs();
 }

@@ -1,5 +1,0 @@
-views {
-    view('overview') {
-        includeAll()
-    }
-}

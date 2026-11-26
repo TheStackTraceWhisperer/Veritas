@@ -96,6 +96,7 @@ viewsStatement
     | themeDeclaration
     | stylesDeclaration
     | viewDeclaration
+    | propertyStatement
     ;
 
 themeDeclaration
@@ -275,6 +276,6 @@ STRING              : '"' ( '\\' . | ~["\\\r\n] )* '"' ;
 NUMBER              : '-'? [0-9]+ ( '.' [0-9]+ )? ;
 IDENTIFIER          : [a-zA-Z_] [a-zA-Z0-9_.]* ( '-' [a-zA-Z0-9_.]+ )* ;
 
-LINE_COMMENT        : '//' ~[\r\n]* -> skip ;
-BLOCK_COMMENT       : '/*' .*? '*/' -> skip ;
+LINE_COMMENT        : '//' ~[\r\n]* -> channel(HIDDEN) ;
+BLOCK_COMMENT       : '/*' .*? '*/' -> channel(HIDDEN) ;
 WHITESPACE          : [ \t\r\n]+ -> skip ;

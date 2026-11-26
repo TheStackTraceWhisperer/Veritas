@@ -16,36 +16,21 @@
         <module>grrrrreat-core</module>
         <module>grrrrreat-dsl-antlr</module>
         <module>grrrrreat-lsp</module>
+        <module>grrrrreat-cli</module>
     </modules>
-
-    <profiles>
-        <profile>
-            <id>groovy</id>
-            <modules>
-                <module>grrrrreat-dsl-groovy</module>
-            </modules>
-        </profile>
-    </profiles>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
-        <groovy.version>5.0.6</groovy.version>
         <junit.version>5.14.4</junit.version>
         <antlr4.version>4.13.2</antlr4.version>
         <lsp4j.version>0.24.0</lsp4j.version>
         <lombok.version>1.18.48</lombok.version>
+        <shade.plugin.version>3.6.0</shade.plugin.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <dependency>
-                <groupId>org.apache.groovy</groupId>
-                <artifactId>groovy-bom</artifactId>
-                <version>${groovy.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
             <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
@@ -77,17 +62,17 @@
             </dependency>
             <dependency>
                 <groupId>dev.grrrrreat</groupId>
-                <artifactId>grrrrreat-dsl-groovy</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>dev.grrrrreat</groupId>
                 <artifactId>grrrrreat-dsl-antlr</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>dev.grrrrreat</groupId>
                 <artifactId>grrrrreat-lsp</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.grrrrreat</groupId>
+                <artifactId>grrrrreat-cli</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
@@ -115,6 +100,11 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.6.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-shade-plugin</artifactId>
+                    <version>${shade.plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.antlr</groupId>

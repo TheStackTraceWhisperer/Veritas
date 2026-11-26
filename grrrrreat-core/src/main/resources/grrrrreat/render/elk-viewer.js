@@ -39,8 +39,9 @@ async (containerEl, viewData, helpers) => {
     const lines = String(n.label || n.name || n.id).split(/\r?\n/);
     const maxChars = Math.max(...lines.map(l => l.length), (n.sublabel ? n.sublabel.length + 2 : 0));
     const badgeExtra = st.badge ? 26 : 0;
+    const hasIcon = Boolean(st.icon);
     let w = Math.max(140, Math.ceil(maxChars * fontSize * 0.64 + 38 + badgeExtra));
-    let h = Math.max(58, Math.ceil(28 + lines.length * (fontSize + 5) + (n.sublabel ? 15 : 0)));
+    let h = Math.max(58, Math.ceil(28 + lines.length * (fontSize + 5) + (n.sublabel ? 15 : 0) + (hasIcon ? 24 : 0)));
     const shape = String(st.shape || 'rounded').toLowerCase();
     if (shape === 'diamond') { w = Math.ceil(w * 1.28); h = Math.ceil(h * 1.35); }
     if (shape === 'cylinder' || shape === 'database' || shape === 'person' || shape === 'actor') { h += 14; }
@@ -126,6 +127,7 @@ async (containerEl, viewData, helpers) => {
   if (!markerColors.has('#64748b')) markerColors.set('#64748b', 'arrow-default');
 
   const esc = helpers.escapeHtml;
+  const renderIcon = helpers.renderIconHtml || (() => '');
   const parts = [];
   parts.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:${esc(bg)};font-family:${esc(font)};">`);
   parts.push('<defs><filter id="node-shadow" x="-8%" y="-8%" width="116%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.08"/></filter>');
@@ -154,9 +156,14 @@ async (containerEl, viewData, helpers) => {
     const color = st.color || '#1e293b';
     const sw = st.strokeWidth || 1.5;
     const dash = (st.dashed === false) ? '' : ' stroke-dasharray="6 4"';
+    const iconHtml = st.icon ? renderIcon(st.icon) : '';
+    const textX = iconHtml ? (p.x + 34) : (p.x + 14);
     parts.push(`<g class="cluster" data-element-id="${esc(n.id)}" style="cursor:pointer;">`);
     parts.push(`<rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" rx="10" ry="10" fill="${esc(fill)}" stroke="${esc(stroke)}" stroke-width="${sw}"${dash}/>`);
-    parts.push(`<text x="${p.x + 14}" y="${p.y + 23}" font-size="13" font-weight="700" fill="${esc(color)}">${esc(n.label || n.name)}${n.sublabel ? ` <tspan font-size="11" font-weight="500" opacity="0.7">[${esc(n.sublabel)}]</tspan>` : ''}</text>`);
+    if (iconHtml) {
+      parts.push(`<foreignObject x="${p.x + 12}" y="${p.y + 8}" width="20" height="20"><div xmlns="http://www.w3.org/1999/xhtml" class="grr-cluster-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
+    }
+    parts.push(`<text x="${textX}" y="${p.y + 23}" font-size="13" font-weight="700" fill="${esc(color)}">${esc(n.label || n.name)}${n.sublabel ? ` <tspan font-size="11" font-weight="500" opacity="0.7">[${esc(n.sublabel)}]</tspan>` : ''}</text>`);
     parts.push('</g>');
   }
   parts.push('</g>');
@@ -239,8 +246,21 @@ async (containerEl, viewData, helpers) => {
 
     const lines = String(n.label || n.name || n.id).split(/\r?\n/);
     const step = fontSize + 4;
-    const totalH = lines.length * step + (n.sublabel ? 14 : 0);
-    let sy = (y + h / 2) - totalH / 2 + fontSize + (shape === 'cylinder' || shape === 'person' ? 6 : 0);
+    const iconHtml = st.icon ? renderIcon(st.icon) : '';
+    const iconH = iconHtml ? 24 : 0;
+    const textBlockH = lines.length * step + (n.sublabel ? 14 : 0);
+    const totalH = iconH + textBlockH;
+    let centerY = y + h / 2;
+    if (shape === 'person' || shape === 'actor') {
+      centerY = y + 26 + Math.max(24, h - 26) / 2;
+    } else if (shape === 'cylinder' || shape === 'database') {
+      centerY = y + h / 2 + 5;
+    }
+    const topY = centerY - totalH / 2;
+    if (iconHtml) {
+      parts.push(`<foreignObject x="${x + 8}" y="${topY}" width="${Math.max(24, w - 16)}" height="22"><div xmlns="http://www.w3.org/1999/xhtml" class="grr-svg-icon" style="color:${esc(color)};">${iconHtml}</div></foreignObject>`);
+    }
+    const sy = topY + iconH + fontSize;
     lines.forEach((line, idx) => {
       parts.push(`<text x="${x + w / 2}" y="${sy + idx * step}" text-anchor="middle" font-size="${fontSize}" font-weight="600" fill="${esc(color)}">${esc(line)}</text>`);
     });

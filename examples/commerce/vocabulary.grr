@@ -1,0 +1,19 @@
+vocabulary commerce {
+    kind actor [person]
+    kind domain {
+        allows service, datastore, topic
+    }
+    kind service {
+        allows module, datastore
+    }
+    kind module
+    kind datastore [storage]
+    kind topic [async]
+
+    relation uses
+    relation calls
+    relation publishes [async]
+    relation consumes [async]
+    relation readsFrom
+    relation writesTo
+}

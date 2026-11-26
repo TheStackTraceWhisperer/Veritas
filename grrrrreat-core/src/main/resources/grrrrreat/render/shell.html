@@ -158,6 +158,29 @@
     margin-bottom: 6px;
     font-size: 12px;
   }
+  .grr-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .grr-icon-glyph { font-style: normal; }
+  .inspector-name-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .inspector-icon-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
 </style>
 </head>
 <body class="{{BODY_CLASS}}">
@@ -207,6 +230,23 @@
 
   function esc(s) {
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function renderIconHtml(icon) {
+    if (!icon) return '';
+    const raw = String(icon).trim();
+    if (!raw) return '';
+    const materialMatch = raw.match(/^(?:material|material-symbols):([a-z0-9_]+)$/i);
+    if (materialMatch) {
+      return `<span class="material-symbols-outlined grr-icon" aria-hidden="true">${esc(materialMatch[1])}</span>`;
+    }
+    if (/^fa-[a-z0-9-]+$/i.test(raw)) {
+      return `<i class="fa-solid ${esc(raw)} grr-icon" aria-hidden="true"></i>`;
+    }
+    if (/^[a-z][a-z0-9_-]*(\s+[a-z][a-z0-9_-]*)+$/i.test(raw) || /^(?:fa|fas|far|fab|fal|fad|bi|ri|ti|mdi|devicon|lucide)-[a-z0-9_-]+$/i.test(raw)) {
+      return `<i class="${esc(raw)} grr-icon" aria-hidden="true"></i>`;
+    }
+    return `<span class="grr-icon grr-icon-glyph" aria-hidden="true">${esc(raw)}</span>`;
   }
 
   function isDocumentMode() {
@@ -268,10 +308,17 @@
       ? rels.map(e => `<div class="rel-item"><strong>${esc(e.sourceId)}</strong> &rarr; <strong>${esc(e.targetId)}</strong><br/><span style="color:var(--muted)">[${esc(e.kind)}] ${esc(e.label || '')}</span></div>`).join('')
       : '<span style="color:var(--muted)">none in this view</span>';
 
+    const st = node.style || {};
+    const iconHtml = st.icon ? renderIconHtml(st.icon) : '';
+    const inspectorIconHtml = iconHtml
+      ? `<span class="inspector-icon-badge" style="background:${esc(st.fill || '#334155')};border-color:${esc(st.stroke || '#475569')};color:${esc(st.color || '#f8fafc')};">${iconHtml}</span>`
+      : '';
+
     inspector.innerHTML = `
       <div class="section-title">Element</div>
-      <div class="kv"><div class="kv-label">Name</div><div style="font-weight:700;font-size:15px;">${esc(node.name)}</div></div>
+      <div class="kv"><div class="kv-label">Name</div><div class="inspector-name-row">${inspectorIconHtml}<div style="font-weight:700;font-size:15px;">${esc(node.name)}</div></div></div>
       <div class="kv"><div class="kv-label">ID / Kind</div><div><code>${esc(node.id)}</code> &middot; <span class="tag">${esc(node.kind)}</span></div></div>
+      ${st.icon ? `<div class="kv"><div class="kv-label">Icon</div><div><code>${esc(st.icon)}</code></div></div>` : ''}
       ${node.description ? `<div class="kv"><div class="kv-label">Description</div><div>${esc(node.description)}</div></div>` : ''}
       <div class="kv"><div class="kv-label">Tags</div><div>${tagsHtml}</div></div>
       <div class="kv"><div class="kv-label">Properties</div><div>${propsHtml}</div></div>
@@ -316,7 +363,7 @@
       return;
     }
     try {
-      await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage });
+      await viewerFn(mount, vd, { selectElement: inspectElement, escapeHtml: esc, fit: fitToStage, renderIconHtml });
     } catch (err) {
       mount.innerHTML = `<div class="viewer-message viewer-error">Viewer error: ${esc(err && err.message ? err.message : String(err))}</div>`;
     }

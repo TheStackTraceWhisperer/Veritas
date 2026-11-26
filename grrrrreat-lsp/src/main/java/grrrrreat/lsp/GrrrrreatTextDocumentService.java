@@ -4,6 +4,7 @@ import grrrrreat.antlr.DocumentAnalysis;
 import grrrrreat.lsp.feature.CodeActionProvider;
 import grrrrreat.lsp.feature.CompletionProvider;
 import grrrrreat.lsp.feature.NavigationProvider;
+import grrrrreat.lsp.feature.SemanticTokensProvider;
 import grrrrreat.lsp.protocol.LspConversions;
 import grrrrreat.lsp.workspace.DocumentStore;
 import org.eclipse.lsp4j.CodeAction;
@@ -25,6 +26,8 @@ import org.eclipse.lsp4j.HoverParams;
 import org.eclipse.lsp4j.Location;
 import org.eclipse.lsp4j.LocationLink;
 import org.eclipse.lsp4j.PublishDiagnosticsParams;
+import org.eclipse.lsp4j.SemanticTokens;
+import org.eclipse.lsp4j.SemanticTokensParams;
 import org.eclipse.lsp4j.SymbolInformation;
 import org.eclipse.lsp4j.jsonrpc.messages.Either;
 import org.eclipse.lsp4j.services.LanguageClient;
@@ -133,6 +136,13 @@ public final class GrrrrreatTextDocumentService implements TextDocumentService {
         String uri = parameters.getTextDocument().getUri();
         return CompletableFuture.completedFuture(
                 NavigationProvider.documentSymbols(store.analysisOf(uri).orElse(null), uri));
+    }
+
+    @Override
+    public CompletableFuture<SemanticTokens> semanticTokensFull(SemanticTokensParams parameters) {
+        String uri = parameters.getTextDocument().getUri();
+        return CompletableFuture.completedFuture(SemanticTokensProvider.provide(
+                store.textOf(uri), store.analysisOf(uri).orElse(null), uri));
     }
 
     public Optional<DocumentAnalysis> latestAnalysis(String uri) {

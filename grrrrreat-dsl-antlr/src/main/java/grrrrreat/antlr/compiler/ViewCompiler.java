@@ -55,6 +55,26 @@ final class ViewCompiler {
             ThemeCompiler.compileStylesDeclaration(context, sourceName, statement.stylesDeclaration());
         } else if (statement.viewDeclaration() != null) {
             compileView(context, sourceName, statement.viewDeclaration());
+        } else if (statement.propertyStatement() != null
+                && statement.propertyStatement().propertyAssignment() != null) {
+            compileViewsProperty(context, sourceName, statement.propertyStatement().propertyAssignment());
+        }
+    }
+
+    private static void compileViewsProperty(
+            CompilationContext context,
+            String sourceName,
+            GrrrrreatParser.PropertyAssignmentContext propertyAssignment
+    ) {
+        String key = propertyAssignment.key.getText();
+        Object value = SyntaxUtilities.parseValue(propertyAssignment.value);
+        if ("defaultTheme".equals(key) && value != null) {
+            context.defaultThemeName = value.toString();
+            context.symbols.addReference(
+                    SymbolKind.THEME,
+                    context.defaultThemeName,
+                    SyntaxUtilities.spanOf(sourceName, propertyAssignment.value)
+            );
         }
     }
 
@@ -340,7 +360,8 @@ final class ViewCompiler {
             return;
         }
         ViewSpecification specification = pendingView.specificationBuilder().build();
-        ResolvedView resolvedView = projector.project(resolvedModel, specification, themes, "default", List.of());
+        ResolvedView resolvedView =
+                projector.project(resolvedModel, specification, themes, context.defaultThemeName, List.of());
         projected.put(resolvedView.key(), resolvedView);
     }
 

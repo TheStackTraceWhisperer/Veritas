@@ -1,0 +1,117 @@
+import "model.grr"
+
+views "Acme Commerce Views" {
+    defaultTheme = acme
+
+    theme acme {
+        canvas {
+            background = "#f8fafc"
+            font = "Inter, system-ui, sans-serif"
+        }
+
+        node {
+            shape = "rounded"
+            fill = "#ffffff"
+            stroke = "#475569"
+            color = "#0f172a"
+        }
+        node kind=actor {
+            shape = "person"
+            fill = "#dbeafe"
+            stroke = "#1d4ed8"
+            color = "#1e3a8a"
+            icon = "fa-solid fa-user"
+        }
+        node kind=domain {
+            fill = "#f1f5f9"
+            stroke = "#64748b"
+            dashed = true
+            icon = "fa-solid fa-layer-group"
+        }
+        node kind=service {
+            shape = "rounded"
+            fill = "#e0f2fe"
+            stroke = "#0284c7"
+            color = "#0c4a6e"
+            icon = "fa-solid fa-server"
+        }
+        node kind=module {
+            shape = "box"
+            fill = "#ecfeff"
+            stroke = "#0891b2"
+            icon = "fa-solid fa-cube"
+        }
+        node kind=datastore {
+            shape = "cylinder"
+            fill = "#fef3c7"
+            stroke = "#d97706"
+            color = "#78350f"
+            icon = "fa-solid fa-database"
+        }
+        node kind=topic {
+            shape = "hexagon"
+            fill = "#f3e8ff"
+            stroke = "#9333ea"
+            color = "#581c87"
+            icon = "fa-solid fa-bolt"
+        }
+        node tag=critical {
+            strokeWidth = 2.5
+            badge = "CORE"
+        }
+        node tag=external {
+            fill = "#e2e8f0"
+            stroke = "#64748b"
+            dashed = true
+            badge = "EXT"
+            icon = "fa-solid fa-cloud"
+        }
+
+        edge {
+            stroke = "#475569"
+            color = "#334155"
+        }
+        edge tag=async {
+            stroke = "#9333ea"
+            color = "#6b21a8"
+            dashed = true
+            animated = true
+        }
+    }
+
+    view landscape "Commerce Platform Landscape" {
+        description = "High-level domains and actors with implied cross-domain relationships"
+        direction = LR
+        rankSpacing = 85
+        nodeSpacing = 50
+        include kind=actor
+        include kind=domain
+        include stripe
+        impliedRelationships = true
+    }
+
+    view commerce-detail "Commerce Domain Services" {
+        description = "Services inside Commerce alongside immediate external neighbors"
+        direction = TB
+        rankSpacing = 75
+        nodeSpacing = 45
+        scope commerce depth=1
+        neighbors depth=1
+        impliedRelationships = true
+    }
+
+    view orders-internals "Order Service Internals" {
+        description = "Modules and storage inside Order Service with immediate dependencies"
+        direction = LR
+        rankSpacing = 80
+        nodeSpacing = 40
+        scope orders depth=1
+        neighbors depth=1
+        includeAncestors = false
+    }
+
+    view model-definition "Model Definition" {
+        description = "Raw modeled elements, properties, and relationships"
+        viewer = model
+    }
+}

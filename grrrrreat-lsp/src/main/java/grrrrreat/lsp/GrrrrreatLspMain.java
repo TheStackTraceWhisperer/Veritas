@@ -15,7 +15,7 @@ public final class GrrrrreatLspMain {
     }
 
     public static void main(String[] arguments) throws ExecutionException, InterruptedException {
-        GrrrrreatLanguageServer server = new GrrrrreatLanguageServer();
+        GrrrrreatLanguageServer server = new GrrrrreatLanguageServer(System::exit);
         Launcher<LanguageClient> launcher = LSPLauncher.createServerLauncher(server, System.in, System.out);
         server.connect(launcher.getRemoteProxy());
         launcher.startListening().get();

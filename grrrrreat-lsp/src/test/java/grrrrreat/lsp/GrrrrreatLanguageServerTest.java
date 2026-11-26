@@ -1,5 +1,6 @@
 package grrrrreat.lsp;
 
+import grrrrreat.lsp.feature.SemanticTokensProvider;
 import org.eclipse.lsp4j.CodeAction;
 import org.eclipse.lsp4j.CodeActionContext;
 import org.eclipse.lsp4j.CodeActionParams;
@@ -22,6 +23,8 @@ import org.eclipse.lsp4j.MessageActionItem;
 import org.eclipse.lsp4j.MessageParams;
 import org.eclipse.lsp4j.Position;
 import org.eclipse.lsp4j.PublishDiagnosticsParams;
+import org.eclipse.lsp4j.SemanticTokens;
+import org.eclipse.lsp4j.SemanticTokensParams;
 import org.eclipse.lsp4j.ShowMessageRequestParams;
 import org.eclipse.lsp4j.SymbolInformation;
 import org.eclipse.lsp4j.TextDocumentContentChangeEvent;
@@ -32,6 +35,7 @@ import org.eclipse.lsp4j.jsonrpc.messages.Either;
 import org.eclipse.lsp4j.services.LanguageClient;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -163,10 +167,112 @@ class GrrrrreatLanguageServerTest {
                 new TextDocumentIdentifier(modelUri), new Position(9, 12), new CompletionContext())).get().getLeft();
         assertTrue(identifierItems.stream().anyMatch(item -> item.getLabel().equals("svc")));
 
+        // 7b. Completion after 'icon = ' in views offers Font Awesome icon classes
+        String stylingViews = """
+                import "model.grr"
+                views {
+                    styles {
+                        node kind=class {
+                            icon = \"""";
+        server.getTextDocumentService().didChange(new DidChangeTextDocumentParams(
+                new VersionedTextDocumentIdentifier(viewsUri, 2),
+                List.of(new TextDocumentContentChangeEvent(stylingViews + "\n        }\n    }\n}\n"))));
+        List<CompletionItem> iconItems = server.getTextDocumentService().completion(new CompletionParams(
+                new TextDocumentIdentifier(viewsUri), new Position(4, 20), new CompletionContext())).get().getLeft();
+        assertTrue(iconItems.stream().anyMatch(item -> item.getLabel().equals("\"fa-solid fa-database\"")));
+
         // 8. DocumentSymbol lists elements & kinds in model.grr
         List<Either<SymbolInformation, DocumentSymbol>> documentSymbols =
                 server.getTextDocumentService().documentSymbol(
                         new DocumentSymbolParams(new TextDocumentIdentifier(modelUri))).get();
         assertTrue(documentSymbols.stream().anyMatch(symbol -> symbol.getRight().getName().equals("ctrl")));
+    }
+
+    @Test
+    void publishesSemanticTokensForKindsRelationsElementsPropertiesStringsOperatorsAndComments() throws Exception {
+        GrrrrreatLanguageServer server = new GrrrrreatLanguageServer();
+        server.initialize(new InitializeParams()).get();
+
+        String uri = "inmemory:///project/semantic.grr";
+        String source = """
+                // header comment
+                model "Semantic Demo" {
+                    vocabulary v {
+                        kind class
+                        relation calls
+                    }
+                    class ctrl "Controller" {
+                        owner = "orders-team"
+                    }
+                    class svc "Service"
+                    ctrl -> svc : calls "submit()"
+                }
+                """;
+        server.getTextDocumentService().didOpen(new DidOpenTextDocumentParams(
+                new TextDocumentItem(uri, "grrrrreat", 1, source)));
+
+        SemanticTokens semanticTokens = server.getTextDocumentService()
+                .semanticTokensFull(new SemanticTokensParams(new TextDocumentIdentifier(uri)))
+                .get();
+        List<DecodedToken> decoded = decode(semanticTokens.getData());
+
+        // Line 0: // header comment -> comment
+        assertToken(decoded, 0, 0, SemanticTokensProvider.TOKEN_COMMENT, 0);
+        // Line 1: model -> keyword, "Semantic Demo" -> string
+        assertToken(decoded, 1, 0, SemanticTokensProvider.TOKEN_KEYWORD, 0);
+        assertToken(decoded, 1, 6, SemanticTokensProvider.TOKEN_STRING, 0);
+        // Line 3: kind -> keyword, class -> type + declaration
+        assertToken(decoded, 3, 8, SemanticTokensProvider.TOKEN_KEYWORD, 0);
+        assertToken(decoded, 3, 13, SemanticTokensProvider.TOKEN_TYPE, SemanticTokensProvider.MODIFIER_DECLARATION);
+        // Line 4: relation -> keyword, calls -> function + declaration
+        assertToken(decoded, 4, 8, SemanticTokensProvider.TOKEN_KEYWORD, 0);
+        assertToken(decoded, 4, 17, SemanticTokensProvider.TOKEN_FUNCTION, SemanticTokensProvider.MODIFIER_DECLARATION);
+        // Line 6: class -> type (ref), ctrl -> variable + declaration, "Controller" -> string
+        assertToken(decoded, 6, 4, SemanticTokensProvider.TOKEN_TYPE, 0);
+        assertToken(decoded, 6, 10, SemanticTokensProvider.TOKEN_VARIABLE, SemanticTokensProvider.MODIFIER_DECLARATION);
+        assertToken(decoded, 6, 15, SemanticTokensProvider.TOKEN_STRING, 0);
+        // Line 7: owner -> property, = -> operator, "orders-team" -> string
+        assertToken(decoded, 7, 8, SemanticTokensProvider.TOKEN_PROPERTY, 0);
+        assertToken(decoded, 7, 14, SemanticTokensProvider.TOKEN_OPERATOR, 0);
+        assertToken(decoded, 7, 16, SemanticTokensProvider.TOKEN_STRING, 0);
+        // Line 10: ctrl -> variable, -> -> operator, svc -> variable, : -> operator, calls -> function
+        assertToken(decoded, 10, 4, SemanticTokensProvider.TOKEN_VARIABLE, 0);
+        assertToken(decoded, 10, 9, SemanticTokensProvider.TOKEN_OPERATOR, 0);
+        assertToken(decoded, 10, 12, SemanticTokensProvider.TOKEN_VARIABLE, 0);
+        assertToken(decoded, 10, 16, SemanticTokensProvider.TOKEN_OPERATOR, 0);
+        assertToken(decoded, 10, 18, SemanticTokensProvider.TOKEN_FUNCTION, 0);
+    }
+
+    private static List<DecodedToken> decode(List<Integer> data) {
+        List<DecodedToken> tokens = new ArrayList<>();
+        int line = 0;
+        int column = 0;
+        for (int index = 0; index + 4 < data.size(); index += 5) {
+            int deltaLine = data.get(index);
+            int deltaColumn = data.get(index + 1);
+            line += deltaLine;
+            column = deltaLine == 0 ? column + deltaColumn : deltaColumn;
+            tokens.add(new DecodedToken(
+                    line, column, data.get(index + 2), data.get(index + 3), data.get(index + 4)));
+        }
+        return tokens;
+    }
+
+    private static void assertToken(
+            List<DecodedToken> tokens,
+            int line,
+            int column,
+            int expectedType,
+            int expectedModifiers
+    ) {
+        DecodedToken match = tokens.stream()
+                .filter(token -> token.line() == line && token.column() == column)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No semantic token at " + line + ":" + column));
+        assertEquals(expectedType, match.type(), "Wrong token type at " + line + ":" + column);
+        assertEquals(expectedModifiers, match.modifiers(), "Wrong token modifiers at " + line + ":" + column);
+    }
+
+    private record DecodedToken(int line, int column, int length, int type, int modifiers) {
     }
 }
