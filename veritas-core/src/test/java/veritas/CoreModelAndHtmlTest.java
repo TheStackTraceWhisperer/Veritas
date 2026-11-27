@@ -133,6 +133,11 @@ class CoreModelAndHtmlTest {
         assertTrue(multiViewerHtml.contains("f3dGizmo"));
         assertTrue(multiViewerHtml.contains("f3dPlanesBtn"));
         assertTrue(multiViewerHtml.contains("f3dPlaneLabelsBtn"));
+        assertTrue(multiViewerHtml.contains("f3dEdgeLabelsBtn"));
+        assertTrue(multiViewerHtml.contains("f3dEdgeLabelsLayer"));
+        assertTrue(multiViewerHtml.contains("f3dRoutingSelect"));
+        assertTrue(multiViewerHtml.contains("buildOrthogonalCurve3"));
+        assertTrue(multiViewerHtml.contains("buildSplineCurve3"));
         assertTrue(multiViewerHtml.contains("controlType: 'orbit'"));
         assertTrue(multiViewerHtml.contains("GridHelper"));
     }

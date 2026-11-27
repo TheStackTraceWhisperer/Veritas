@@ -17,6 +17,13 @@
   pointer-events: none;
   z-index: 6;
 }
+.force3d-edge-labels-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
 .force3d-plane-labels-layer {
   position: absolute;
   inset: 0;
@@ -29,6 +36,42 @@
 }
 .force3d-wrap.plane-labels-hidden .force3d-plane-labels-layer {
   display: none;
+}
+.force3d-wrap.edge-labels-hidden .force3d-edge-labels-layer {
+  display: none;
+}
+.force3d-edge-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-left-width: 2.5px;
+  color: #cbd5e1;
+  font-size: 9.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  will-change: transform;
+}
+.force3d-edge-label:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+.force3d-edge-label.is-selected {
+  border-color: #38bdf8;
+  background: rgba(2, 132, 199, 0.32);
+  color: #f8fafc;
+}
+.force3d-edge-label.is-dimmed {
+  opacity: 0.12 !important;
 }
 .force3d-plane-badge {
   position: absolute;

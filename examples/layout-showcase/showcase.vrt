@@ -282,10 +282,20 @@ views "Layout & Viewer Showcase Views" {
     }
 
     view webgl-3d "3D Force · Stratified Parallel Planes" {
-        description = "WebGL 3D force graph with parallel layer planes, reference ground grid, clickable layer & node descriptors, and XYZ axis gizmo"
+        description = "WebGL 3D force graph with parallel layer planes, mixed orthogonal & spline edge routing by view rules, clickable layer & node descriptors, and XYZ axis gizmo"
         viewer = force3d
         stratifyBy = "prop:tier"
+        edgeRouting = "orthogonal"
         animateEdges = true
+        edge tag=async {
+            routing = "spline"
+        }
+        edge tag=undirected {
+            routing = "spline"
+        }
+        edge kind=reads {
+            routing = "straight"
+        }
         include *
     }
 

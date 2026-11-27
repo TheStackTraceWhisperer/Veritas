@@ -14,6 +14,8 @@ async (containerEl, viewData, helpers) => {
   const esc = helpers.escapeHtml;
   const renderIcon = helpers.renderIconHtml || (() => '');
   const extensions = viewData.extensions || {};
+  const layoutHints = (viewData.layout && viewData.layout.hints) || {};
+  const viewDefaultRouting = String(layoutHints.edgeRouting || extensions.edgeRouting || 'straight').trim().toLowerCase();
   const nodeById = {};
   const childCount = {};
   for (const n of rawNodes) { nodeById[n.id] = n; childCount[n.id] = 0; }
@@ -57,12 +59,22 @@ async (containerEl, viewData, helpers) => {
             ${dimensions.map(d => `<option value="${esc(d.value)}"${d.value === initialDim ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}
           </select>
         </label>
+        <label>Lines
+          <select id="f3dRoutingSelect">
+            <option value="rule" selected>By View Rules</option>
+            <option value="orthogonal">All Orthogonal</option>
+            <option value="spline">All Spline</option>
+            <option value="straight">All Straight</option>
+          </select>
+        </label>
         <button type="button" class="veritas-hud-btn is-active" id="f3dPlanesBtn">Planes: On</button>
         <button type="button" class="veritas-hud-btn is-active" id="f3dPlaneLabelsBtn">Plane Labels: On</button>
         <button type="button" class="veritas-hud-btn is-active" id="f3dLabelsBtn">Node Labels: On</button>
+        <button type="button" class="veritas-hud-btn is-active" id="f3dEdgeLabelsBtn">Edge Labels: On</button>
         <button type="button" class="veritas-hud-btn" id="f3dFitBtn">Re-center</button>
         <span class="veritas-hud-hint">Drag orbit · Right-drag pan Y · Scroll zoom</span>
       </div>
+      <div class="force3d-edge-labels-layer" id="f3dEdgeLabelsLayer"></div>
       <div class="force3d-plane-labels-layer" id="f3dPlaneLabelsLayer"></div>
       <div class="force3d-labels-layer" id="f3dLabelsLayer"></div>
       <div class="force3d-canvas" id="f3dCanvasHost"></div>
@@ -79,11 +91,14 @@ async (containerEl, viewData, helpers) => {
   const wrapEl = containerEl.querySelector('.force3d-wrap');
   const hostEl = containerEl.querySelector('#f3dCanvasHost');
   const planeLabelsLayer = containerEl.querySelector('#f3dPlaneLabelsLayer');
+  const edgeLabelsLayer = containerEl.querySelector('#f3dEdgeLabelsLayer');
   const labelsLayer = containerEl.querySelector('#f3dLabelsLayer');
   const dimSelect = containerEl.querySelector('#f3dDimSelect');
+  const routingSelect = containerEl.querySelector('#f3dRoutingSelect');
   const planesBtn = containerEl.querySelector('#f3dPlanesBtn');
   const planeLabelsBtn = containerEl.querySelector('#f3dPlaneLabelsBtn');
   const labelsBtn = containerEl.querySelector('#f3dLabelsBtn');
+  const edgeLabelsBtn = containerEl.querySelector('#f3dEdgeLabelsBtn');
   const fitBtn = containerEl.querySelector('#f3dFitBtn');
   const legendEl = containerEl.querySelector('#f3dLegend');
   const gizmoEl = containerEl.querySelector('#f3dGizmo');
@@ -92,12 +107,15 @@ async (containerEl, viewData, helpers) => {
   const layerPalette = ['#38bdf8', '#a855f7', '#22c55e', '#f59e0b', '#fb7185', '#2dd4bf', '#818cf8'];
   const T = typeof THREE !== 'undefined' ? THREE : null;
   let activeDim = initialDim;
+  let routingOverride = 'rule';
   let searchQuery = '';
   let flowMode = 'off';
   let planesVisible = true;
   let planeLabelsVisible = true;
   let labelsVisible = true;
+  let edgeLabelsVisible = true;
   let selectedNodeId = null;
+  let selectedEdgeId = null;
   let destroyed = false;
 
   function planeKey(n, dim) {
@@ -228,6 +246,7 @@ async (containerEl, viewData, helpers) => {
   function focusNode(node) {
     if (!node) return;
     selectedNodeId = node.id;
+    selectedEdgeId = null;
     helpers.selectElement(node.id);
     const nx = node.x || 0;
     const ny = node.y || 0;
@@ -237,6 +256,124 @@ async (containerEl, viewData, helpers) => {
       { x: nx, y: ny, z: nz },
       650
     );
+  }
+
+  function normalizeRouting(raw) {
+    const val = String(raw || '').trim().toLowerCase();
+    if (val === 'orthogonal' || val === 'ortho') return 'orthogonal';
+    if (val === 'spline' || val === 'splines' || val === 'curved' || val === 'bezier') return 'spline';
+    return 'straight';
+  }
+
+  function resolveEdgeRouting(link) {
+    if (routingOverride !== 'rule') return routingOverride;
+    return normalizeRouting((link.st && link.st.routing) || viewDefaultRouting);
+  }
+
+  function linkHashSign(link) {
+    const key = String((link && link.id) || '');
+    let hash = 2166136261;
+    for (let i = 0; i < key.length; i++) {
+      hash ^= key.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return { hash: hash >>> 0, sign: (hash & 1) ? 1 : -1 };
+  }
+
+  function buildSplineCurve3(start, end, link) {
+    if (!T) return null;
+    const sx = start.x || 0, sy = start.y || 0, sz = start.z || 0;
+    const ex = end.x || 0, ey = end.y || 0, ez = end.z || 0;
+    const dx = ex - sx, dy = ey - sy, dz = ez - sz;
+    if (Math.hypot(dx, dy, dz) < 1) return null;
+    const p0 = new T.Vector3(sx, sy, sz);
+    const p3 = new T.Vector3(ex, ey, ez);
+    const horiz = Math.hypot(dx, dz);
+    const { hash, sign } = linkHashSign(link);
+    let cp1, cp2;
+    if (Math.abs(dy) > 1) {
+      let bx = 0, bz = 0;
+      if (horiz < 18) {
+        const angle = (hash % 360) * (Math.PI / 180);
+        bx = Math.cos(angle) * 28;
+        bz = Math.sin(angle) * 28;
+      }
+      cp1 = new T.Vector3(sx + dx * 0.55 + bx, sy, sz + dz * 0.55 + bz);
+      cp2 = new T.Vector3(ex - dx * 0.55 + bx, ey, ez - dz * 0.55 + bz);
+    } else {
+      const nx = horiz > 0.01 ? -dz / horiz : 1;
+      const nz = horiz > 0.01 ? dx / horiz : 0;
+      const lateral = sign * Math.min(34, horiz * 0.22);
+      const archY = Math.min(26, horiz * 0.16);
+      cp1 = new T.Vector3(sx + dx * 0.33 + nx * lateral, sy + archY, sz + dz * 0.33 + nz * lateral);
+      cp2 = new T.Vector3(sx + dx * 0.67 + nx * lateral, ey + archY, sz + dz * 0.67 + nz * lateral);
+    }
+    return new T.CubicBezierCurve3(p0, cp1, cp2, p3);
+  }
+
+  function buildOrthogonalCurve3(start, end) {
+    if (!T) return null;
+    const sx = start.x || 0, sy = start.y || 0, sz = start.z || 0;
+    const ex = end.x || 0, ey = end.y || 0, ez = end.z || 0;
+    const dx = ex - sx, dy = ey - sy, dz = ez - sz;
+    if (Math.hypot(dx, dy, dz) < 1) return null;
+    const rawPts = Math.abs(dy) > 1
+      ? [[sx, sy, sz], [ex, sy, sz], [ex, sy, ez], [ex, ey, ez]]
+      : [[sx, sy, sz], [(sx + ex) / 2, sy, sz], [(sx + ex) / 2, sy, ez], [ex, sy, ez]];
+    const pts = [];
+    for (const [px, py, pz] of rawPts) {
+      const v = new T.Vector3(px, py, pz);
+      if (!pts.length || pts[pts.length - 1].distanceTo(v) >= 0.75) {
+        pts.push(v);
+      }
+    }
+    if (pts.length <= 2) return null;
+    const path = new T.CurvePath();
+    let cursor = pts[0];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const corner = pts[i];
+      const next = pts[i + 1];
+      const dIn = cursor.distanceTo(corner);
+      const dOut = corner.distanceTo(next);
+      const r = Math.min(10, dIn * 0.3, dOut * 0.3);
+      if (r >= 0.5) {
+        const dirIn = new T.Vector3().subVectors(corner, cursor).normalize();
+        const dirOut = new T.Vector3().subVectors(next, corner).normalize();
+        const filletStart = corner.clone().addScaledVector(dirIn, -r);
+        const filletEnd = corner.clone().addScaledVector(dirOut, r);
+        if (cursor.distanceTo(filletStart) >= 0.25) {
+          path.add(new T.LineCurve3(cursor.clone(), filletStart));
+        }
+        path.add(new T.QuadraticBezierCurve3(filletStart, corner.clone(), filletEnd));
+        cursor = filletEnd;
+      } else {
+        if (cursor.distanceTo(corner) >= 0.25) {
+          path.add(new T.LineCurve3(cursor.clone(), corner.clone()));
+        }
+        cursor = corner;
+      }
+    }
+    const last = pts[pts.length - 1];
+    if (cursor.distanceTo(last) >= 0.25) {
+      path.add(new T.LineCurve3(cursor.clone(), last.clone()));
+    }
+    if (path.curves.length === 0) return null;
+    const rawGetPoint = path.getPoint.bind(path);
+    path.getPoint = (t, optionalTarget) => rawGetPoint(Math.max(0, Math.min(1, t)), optionalTarget);
+    return path;
+  }
+
+  function updateLinkGeometry(linkObj, coords, link) {
+    if (!coords || !coords.start || !coords.end) return false;
+    const mode = resolveEdgeRouting(link);
+    if (mode === 'orthogonal') {
+      link.__curve = buildOrthogonalCurve3(coords.start, coords.end);
+    } else if (mode === 'spline') {
+      link.__curve = buildSplineCurve3(coords.start, coords.end, link);
+    } else {
+      link.__curve = null;
+    }
+    return false;
   }
 
   const graph = ForceGraph3D({ controlType: 'orbit' })(hostEl)
@@ -251,11 +388,12 @@ async (containerEl, viewData, helpers) => {
     .linkColor(l => (l.st && l.st.stroke) || (l.implied ? '#64748b' : '#94a3b8'))
     .linkOpacity(0.55)
     .linkWidth(l => (l.st && l.st.strokeWidth) || 1.4)
-    .linkDirectionalArrowLength(l => l.directed ? 4.5 : 0)
+    .linkDirectionalArrowLength(l => (l.directed && (!l.st || l.st.arrowHead !== 'none')) ? 4.5 : 0)
     .linkDirectionalArrowRelPos(1)
     .linkDirectionalParticles(l => (flowMode === 'all' || (flowMode === 'styled' && l.st && l.st.animated)) ? 3 : 0)
     .linkDirectionalParticleSpeed(0.006)
     .linkDirectionalParticleWidth(2.4)
+    .linkPositionUpdate(updateLinkGeometry)
     .onNodeClick(focusNode);
 
   graph.d3Force('charge').strength(-260);
@@ -446,6 +584,25 @@ async (containerEl, viewData, helpers) => {
     billboardEls.set(n.id, pill);
   }
 
+  const edgeLabelEls = new Map();
+  for (const l of graphLinks) {
+    const text = (l.label && String(l.label).trim()) || l.kind || '';
+    if (!text) continue;
+    const el = document.createElement('div');
+    el.className = 'force3d-edge-label';
+    el.style.borderLeftColor = (l.st && l.st.stroke) || (l.implied ? '#64748b' : '#94a3b8');
+    el.title = l.kind ? (l.label ? `${l.kind}: ${l.label}` : l.kind) : text;
+    el.textContent = text;
+    el.addEventListener('click', evt => {
+      evt.stopPropagation();
+      selectedEdgeId = l.id;
+      selectedNodeId = null;
+      helpers.selectElement(l.id);
+    });
+    edgeLabelsLayer.appendChild(el);
+    edgeLabelEls.set(l.id, el);
+  }
+
   function updateGizmo(invElems) {
     if (!invElems || !gizmoAxesEl) return;
     const radius = 27;
@@ -548,6 +705,48 @@ async (containerEl, viewData, helpers) => {
         pill.style.opacity = dimmed ? '' : String(Math.max(0.42, Math.min(0.98, 1.15 - proj.depth / 1600)));
       }
     }
+
+    if (edgeLabelsVisible) {
+      for (const l of graphLinks) {
+        const el = edgeLabelEls.get(l.id);
+        if (!el) continue;
+        let mx, my, mz;
+        const midPt = l.__curve && typeof l.__curve.getPoint === 'function' ? l.__curve.getPoint(0.5) : null;
+        if (midPt && Number.isFinite(midPt.x) && Number.isFinite(midPt.y) && Number.isFinite(midPt.z)) {
+          mx = midPt.x;
+          my = midPt.y;
+          mz = midPt.z;
+        } else {
+          const s = typeof l.source === 'object' ? l.source : null;
+          const t = typeof l.target === 'object' ? l.target : null;
+          if (!s || !t || !Number.isFinite(s.x) || !Number.isFinite(t.x)) {
+            el.style.display = 'none';
+            continue;
+          }
+          mx = (s.x + t.x) / 2;
+          my = ((s.y || 0) + (t.y || 0)) / 2;
+          mz = ((s.z || 0) + (t.z || 0)) / 2;
+        }
+        const proj = projectPoint(mx, my, mz, camPos, matElems);
+        if (!proj || proj.x < -120 || proj.x > w + 120 || proj.y < -120 || proj.y > h + 120) {
+          el.style.display = 'none';
+          continue;
+        }
+        el.style.display = 'inline-flex';
+        el.style.transform = `translate3d(${proj.x.toFixed(1)}px, ${proj.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        el.style.zIndex = String(Math.max(1, Math.min(3900, Math.round(3500 - proj.depth))));
+        const sObj = typeof l.source === 'object' ? l.source : null;
+        const tObj = typeof l.target === 'object' ? l.target : null;
+        const edgeHay = `${l.label || ''} ${l.kind || ''}`.toLowerCase();
+        const dimmed = Boolean(searchQuery
+          && !edgeHay.includes(searchQuery)
+          && !(sObj && sObj.searchHay && sObj.searchHay.includes(searchQuery))
+          && !(tObj && tObj.searchHay && tObj.searchHay.includes(searchQuery)));
+        el.classList.toggle('is-dimmed', dimmed);
+        el.classList.toggle('is-selected', selectedEdgeId === l.id);
+        el.style.opacity = dimmed ? '' : String(Math.max(0.28, Math.min(0.88, 1.05 - proj.depth / 1500)));
+      }
+    }
     billboardRaf = requestAnimationFrame(syncBillboards);
   }
   billboardRaf = requestAnimationFrame(syncBillboards);
@@ -566,6 +765,12 @@ async (containerEl, viewData, helpers) => {
     graph.d3ReheatSimulation();
     setTimeout(() => { rebuildScenePlanes(); flyToIsometric(500); }, 360);
   });
+  routingSelect.addEventListener('change', () => {
+    routingOverride = routingSelect.value;
+    if (typeof graph.refresh === 'function') {
+      graph.refresh();
+    }
+  });
   planesBtn.addEventListener('click', () => {
     planesVisible = !planesVisible;
     planesBtn.classList.toggle('is-active', planesVisible);
@@ -583,6 +788,12 @@ async (containerEl, viewData, helpers) => {
     wrapEl.classList.toggle('labels-hidden', !labelsVisible);
     labelsBtn.classList.toggle('is-active', labelsVisible);
     labelsBtn.textContent = labelsVisible ? 'Node Labels: On' : 'Node Labels: Off';
+  });
+  edgeLabelsBtn.addEventListener('click', () => {
+    edgeLabelsVisible = !edgeLabelsVisible;
+    wrapEl.classList.toggle('edge-labels-hidden', !edgeLabelsVisible);
+    edgeLabelsBtn.classList.toggle('is-active', edgeLabelsVisible);
+    edgeLabelsBtn.textContent = edgeLabelsVisible ? 'Edge Labels: On' : 'Edge Labels: Off';
   });
   fitBtn.addEventListener('click', () => flyToIsometric(500));
 
@@ -608,7 +819,7 @@ async (containerEl, viewData, helpers) => {
       flowMode = mode;
       graph.linkDirectionalParticles(l => (flowMode === 'all' || (flowMode === 'styled' && l.st && l.st.animated)) ? 3 : 0);
     },
-    selectElement: id => { selectedNodeId = id; },
+    selectElement: id => { selectedNodeId = id; selectedEdgeId = id; },
     filter: q => {
       searchQuery = q || '';
       graph.nodeColor(nodeColorFor);
