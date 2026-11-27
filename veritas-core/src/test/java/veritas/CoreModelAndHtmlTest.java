@@ -132,6 +132,8 @@ class CoreModelAndHtmlTest {
         assertTrue(multiViewerHtml.contains(ThreeDimensionalForceGraphViewer.CDN_URL));
         assertTrue(multiViewerHtml.contains("f3dGizmo"));
         assertTrue(multiViewerHtml.contains("f3dPlanesBtn"));
+        assertTrue(multiViewerHtml.contains("f3dPlaneLabelsBtn"));
+        assertTrue(multiViewerHtml.contains("controlType: 'orbit'"));
         assertTrue(multiViewerHtml.contains("GridHelper"));
     }
 }

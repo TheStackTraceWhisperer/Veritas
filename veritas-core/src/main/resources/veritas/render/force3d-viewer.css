@@ -27,7 +27,7 @@
 .force3d-wrap.labels-hidden .force3d-labels-layer {
   display: none;
 }
-.force3d-wrap.planes-hidden .force3d-plane-labels-layer {
+.force3d-wrap.plane-labels-hidden .force3d-plane-labels-layer {
   display: none;
 }
 .force3d-plane-badge {

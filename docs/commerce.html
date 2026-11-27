@@ -173,7 +173,7 @@
 .force3d-wrap.labels-hidden .force3d-labels-layer {
   display: none;
 }
-.force3d-wrap.planes-hidden .force3d-plane-labels-layer {
+.force3d-wrap.plane-labels-hidden .force3d-plane-labels-layer {
   display: none;
 }
 .force3d-plane-badge {
@@ -1908,9 +1908,10 @@
           </select>
         </label>
         <button type="button" class="veritas-hud-btn is-active" id="f3dPlanesBtn">Planes: On</button>
-        <button type="button" class="veritas-hud-btn is-active" id="f3dLabelsBtn">Labels: On</button>
+        <button type="button" class="veritas-hud-btn is-active" id="f3dPlaneLabelsBtn">Plane Labels: On</button>
+        <button type="button" class="veritas-hud-btn is-active" id="f3dLabelsBtn">Node Labels: On</button>
         <button type="button" class="veritas-hud-btn" id="f3dFitBtn">Re-center</button>
-        <span class="veritas-hud-hint">Drag orbit · Scroll zoom · Click node or plane</span>
+        <span class="veritas-hud-hint">Drag orbit · Right-drag pan Y · Scroll zoom</span>
       </div>
       <div class="force3d-plane-labels-layer" id="f3dPlaneLabelsLayer"></div>
       <div class="force3d-labels-layer" id="f3dLabelsLayer"></div>
@@ -1931,6 +1932,7 @@
   const labelsLayer = containerEl.querySelector('#f3dLabelsLayer');
   const dimSelect = containerEl.querySelector('#f3dDimSelect');
   const planesBtn = containerEl.querySelector('#f3dPlanesBtn');
+  const planeLabelsBtn = containerEl.querySelector('#f3dPlaneLabelsBtn');
   const labelsBtn = containerEl.querySelector('#f3dLabelsBtn');
   const fitBtn = containerEl.querySelector('#f3dFitBtn');
   const legendEl = containerEl.querySelector('#f3dLegend');
@@ -1943,6 +1945,7 @@
   let searchQuery = '';
   let flowMode = 'off';
   let planesVisible = true;
+  let planeLabelsVisible = true;
   let labelsVisible = true;
   let selectedNodeId = null;
   let destroyed = false;
@@ -2019,7 +2022,7 @@
     }
     planeInfoMap = {};
     orderedPlanes = [];
-    const layerStep = 95;
+    const layerStep = keys.length > 5 ? 132 : 95;
     keys.forEach((k, idx) => {
       const y = ((keys.length - 1) / 2 - idx) * layerStep;
       const info = {
@@ -2076,16 +2079,17 @@
     if (!node) return;
     selectedNodeId = node.id;
     helpers.selectElement(node.id);
-    const dist = 120;
-    const distRatio = 1 + dist / (Math.hypot(node.x || 1, node.y || 1, node.z || 1) || 1);
+    const nx = node.x || 0;
+    const ny = node.y || 0;
+    const nz = node.z || 0;
     graph.cameraPosition(
-      { x: (node.x || 0) * distRatio, y: (node.y || 0) * distRatio, z: (node.z || 0) * distRatio },
-      node,
-      700
+      { x: nx + 95, y: ny + 48, z: nz + 115 },
+      { x: nx, y: ny, z: nz },
+      650
     );
   }
 
-  const graph = ForceGraph3D()(hostEl)
+  const graph = ForceGraph3D({ controlType: 'orbit' })(hostEl)
     .width(wrapEl.clientWidth || 860)
     .height(wrapEl.clientHeight || 580)
     .backgroundColor('#0b1120')
@@ -2105,6 +2109,15 @@
     .onNodeClick(focusNode);
 
   graph.d3Force('charge').strength(-260);
+
+  const controls = typeof graph.controls === 'function' ? graph.controls() : null;
+  if (controls) {
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.screenSpacePanning = true;
+    controls.minPolarAngle = 0.06;
+    controls.maxPolarAngle = Math.PI - 0.06;
+  }
 
   const scene = typeof graph.scene === 'function' ? graph.scene() : null;
   const groundGroup = T ? new T.Group() : null;
@@ -2199,7 +2212,7 @@
         const sheetMat = new T.MeshBasicMaterial({
           color: info.color,
           transparent: true,
-          opacity: 0.085,
+          opacity: 0.045,
           side: T.DoubleSide,
           depthWrite: false
         });
@@ -2209,13 +2222,13 @@
         planesGroup.add(sheetMesh);
 
         const edgeGeo = new T.EdgesGeometry(sheetGeo);
-        const edgeMat = new T.LineBasicMaterial({ color: info.color, transparent: true, opacity: 0.62 });
+        const edgeMat = new T.LineBasicMaterial({ color: info.color, transparent: true, opacity: 0.45 });
         const edgeLines = new T.LineSegments(edgeGeo, edgeMat);
         edgeLines.rotation.x = -Math.PI / 2;
         edgeLines.position.set(b.cx, info.y + 0.2, b.cz);
         planesGroup.add(edgeLines);
 
-        planesGroup.add(createGridLinesMesh(b.cx, info.y + 0.1, b.cz, b.w, b.d, info.color, 0.16));
+        planesGroup.add(createGridLinesMesh(b.cx, info.y + 0.1, b.cz, b.w, b.d, info.color, 0.09));
       }
     }
   }
@@ -2245,7 +2258,7 @@
     if (axis === 'x') {
       graph.cameraPosition({ x: b.cx + dist, y: midY, z: b.cz }, look, 500);
     } else if (axis === 'y') {
-      graph.cameraPosition({ x: b.cx, y: midY + dist, z: b.cz + 0.01 }, look, 500);
+      graph.cameraPosition({ x: b.cx, y: midY + dist, z: b.cz + dist * 0.08 }, look, 500);
     } else if (axis === 'z') {
       graph.cameraPosition({ x: b.cx, y: midY, z: b.cz + dist }, look, 500);
     }
@@ -2336,7 +2349,7 @@
 
     if (invElems) updateGizmo(invElems);
 
-    if (planesVisible && activeDim !== 'none' && orderedPlanes.length > 0) {
+    if (planeLabelsVisible && activeDim !== 'none' && orderedPlanes.length > 0) {
       const b = planeBounds;
       const hw = b.w / 2;
       const hd = b.d / 2;
@@ -2405,29 +2418,42 @@
   });
   planesBtn.addEventListener('click', () => {
     planesVisible = !planesVisible;
-    wrapEl.classList.toggle('planes-hidden', !planesVisible);
     planesBtn.classList.toggle('is-active', planesVisible);
     planesBtn.textContent = planesVisible ? 'Planes: On' : 'Planes: Off';
     rebuildScenePlanes();
+  });
+  planeLabelsBtn.addEventListener('click', () => {
+    planeLabelsVisible = !planeLabelsVisible;
+    wrapEl.classList.toggle('plane-labels-hidden', !planeLabelsVisible);
+    planeLabelsBtn.classList.toggle('is-active', planeLabelsVisible);
+    planeLabelsBtn.textContent = planeLabelsVisible ? 'Plane Labels: On' : 'Plane Labels: Off';
   });
   labelsBtn.addEventListener('click', () => {
     labelsVisible = !labelsVisible;
     wrapEl.classList.toggle('labels-hidden', !labelsVisible);
     labelsBtn.classList.toggle('is-active', labelsVisible);
-    labelsBtn.textContent = labelsVisible ? 'Labels: On' : 'Labels: Off';
+    labelsBtn.textContent = labelsVisible ? 'Node Labels: On' : 'Node Labels: Off';
   });
   fitBtn.addEventListener('click', () => flyToIsometric(500));
 
+  function scaleZoom(factor) {
+    const pos = graph.cameraPosition();
+    const t = (controls && controls.target) ? controls.target : { x: 0, y: 0, z: 0 };
+    graph.cameraPosition(
+      {
+        x: t.x + (pos.x - t.x) * factor,
+        y: t.y + (pos.y - t.y) * factor,
+        z: t.z + (pos.z - t.z) * factor
+      },
+      { x: t.x, y: t.y, z: t.z },
+      250
+    );
+  }
+
   return {
     fit: () => flyToIsometric(450),
-    zoomIn: () => {
-      const pos = graph.cameraPosition();
-      graph.cameraPosition({ x: pos.x * 0.78, y: pos.y * 0.78, z: pos.z * 0.78 }, undefined, 250);
-    },
-    zoomOut: () => {
-      const pos = graph.cameraPosition();
-      graph.cameraPosition({ x: pos.x * 1.28, y: pos.y * 1.28, z: pos.z * 1.28 }, undefined, 250);
-    },
+    zoomIn: () => scaleZoom(0.78),
+    zoomOut: () => scaleZoom(1.28),
     setFlowMode: mode => {
       flowMode = mode;
       graph.linkDirectionalParticles(l => (flowMode === 'all' || (flowMode === 'styled' && l.st && l.st.animated)) ? 3 : 0);
