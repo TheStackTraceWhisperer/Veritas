@@ -86,7 +86,9 @@ class VeritasCliTest {
         String html = Files.readString(outputFile);
         assertTrue(html.contains("d3.min.js"));
         assertTrue(html.contains("cytoscape.min.js"));
+        assertTrue(html.contains("three.min.js"));
         assertTrue(html.contains("3d-force-graph.min.js"));
+        assertTrue(html.contains("\"tech\":\"Kafka\""));
         assertTrue(html.contains("\"algorithm\":\"radial\""));
         assertTrue(html.contains("\"edgeRouting\":\"splines\""));
     }

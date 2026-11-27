@@ -24,11 +24,13 @@ model "Cloud Telemetry & Edge Platform" {
         owner = "channels"
         region = "global"
         tier = "edge"
+        tech = "TypeScript / Web"
     }
     external cdn-edge "CDN Edge PoP" [edge] {
         owner = "infra"
         region = "global"
         tier = "edge"
+        tech = "Cloudflare Edge"
     }
 
     zone us-east "US-East Primary Region" {
@@ -36,6 +38,7 @@ model "Cloud Telemetry & Edge Platform" {
             owner = "platform"
             region = "us-east"
             tier = "ingress"
+            tech = "Envoy Gateway"
         }
         service auth-svc "Auth Service" [critical] {
             owner = "security"
@@ -65,21 +68,25 @@ model "Cloud Telemetry & Edge Platform" {
             owner = "platform"
             region = "us-east"
             tier = "messaging"
+            tech = "Kafka"
         }
         store ts-db "Timescale Metrics DB" [pii] {
             owner = "data"
             region = "us-east"
             tier = "storage"
+            tech = "TimescaleDB"
         }
         store alert-db "Alerts Store" {
             owner = "observability"
             region = "us-east"
             tier = "storage"
+            tech = "PostgreSQL"
         }
         store cache-east "Redis Hot Cache" {
             owner = "platform"
             region = "us-east"
             tier = "storage"
+            tech = "Redis"
         }
     }
 
@@ -94,6 +101,7 @@ model "Cloud Telemetry & Edge Platform" {
             owner = "data"
             region = "eu-west"
             tier = "storage"
+            tech = "TimescaleDB"
         }
     }
 
@@ -101,6 +109,7 @@ model "Cloud Telemetry & Edge Platform" {
         owner = "sre"
         region = "global"
         tier = "external"
+        tech = "Webhook / SaaS"
     }
 
     web-client -> cdn-edge : routes "HTTPS"
@@ -272,8 +281,8 @@ views "Layout & Viewer Showcase Views" {
         include *
     }
 
-    view webgl-3d "3D Force · Stratified Z-Planes" {
-        description = "WebGL 3D force graph with clickable billboard labels and Z-Axis layer slicing by Tier, Region, Kind, or Depth"
+    view webgl-3d "3D Force · Stratified Parallel Planes" {
+        description = "WebGL 3D force graph with parallel layer planes, reference ground grid, clickable layer & node descriptors, and XYZ axis gizmo"
         viewer = force3d
         stratifyBy = "prop:tier"
         animateEdges = true

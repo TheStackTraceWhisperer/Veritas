@@ -13,6 +13,7 @@ import java.util.List;
  */
 public final class ThreeDimensionalForceGraphViewer implements HtmlViewer {
 
+    public static final String THREE_CDN_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
     public static final String CDN_URL = "https://cdn.jsdelivr.net/npm/3d-force-graph@1.77.0/dist/3d-force-graph.min.js";
 
     private static final String CSS = ResourceLoader.loadUtf8("/veritas/render/force3d-viewer.css");
@@ -27,6 +28,7 @@ public final class ThreeDimensionalForceGraphViewer implements HtmlViewer {
     @Override
     public List<WebAsset> assets() {
         return List.of(
+                WebAsset.cdnScript(THREE_CDN_URL),
                 WebAsset.cdnScript(CDN_URL),
                 WebAsset.inlineStylesheet(CSS)
         );

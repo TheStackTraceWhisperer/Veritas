@@ -116,6 +116,7 @@ class CoreModelAndHtmlTest {
         String elkOnlyHtml = renderer.renderBundle(new ViewSet(model, Map.of(), Map.of("elk-only", elkView)));
         assertFalse(elkOnlyHtml.contains(ForceDirectedGraphViewer.CDN_URL));
         assertFalse(elkOnlyHtml.contains(CytoscapeGraphViewer.CDN_URL));
+        assertFalse(elkOnlyHtml.contains(ThreeDimensionalForceGraphViewer.THREE_CDN_URL));
 
         ResolvedView forceView = projector.project(
                 model, ViewSpecification.builder("force").viewer("force").build(), Map.of(), null, List.of());
@@ -127,6 +128,10 @@ class CoreModelAndHtmlTest {
                 model, Map.of(), Map.of("force", forceView, "cy", cytoscapeView, "f3d", threeDView)));
         assertTrue(multiViewerHtml.contains(ForceDirectedGraphViewer.CDN_URL));
         assertTrue(multiViewerHtml.contains(CytoscapeGraphViewer.CDN_URL));
+        assertTrue(multiViewerHtml.contains(ThreeDimensionalForceGraphViewer.THREE_CDN_URL));
         assertTrue(multiViewerHtml.contains(ThreeDimensionalForceGraphViewer.CDN_URL));
+        assertTrue(multiViewerHtml.contains("f3dGizmo"));
+        assertTrue(multiViewerHtml.contains("f3dPlanesBtn"));
+        assertTrue(multiViewerHtml.contains("GridHelper"));
     }
 }
